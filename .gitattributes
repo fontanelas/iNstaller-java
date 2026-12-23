@@ -1,0 +1,8 @@
+# Fins de linha: o gradlew corre em Linux, os .bat no Windows
+gradlew      text eol=lf
+*.bat        text eol=crlf
+*.jar        binary
+
+# Scripts gerados pelo Gradle: não contam para a barra de linguagens do GitHub
+gradlew      linguist-generated
+gradlew.bat  linguist-generated
