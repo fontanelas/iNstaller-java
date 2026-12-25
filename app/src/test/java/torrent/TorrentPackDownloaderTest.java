@@ -8,6 +8,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.time.Duration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -25,6 +28,7 @@ import org.libtorrent4j.swig.create_torrent;
 import org.libtorrent4j.swig.settings_pack;
 
 import domain.Pack;
+import utils.PackSignature;
 
 // Tudo corre em 127.0.0.1: não há downloads da internet
 @Timeout(60)
@@ -110,16 +114,24 @@ class TorrentPackDownloaderTest {
         return settings;
     }
 
-    private static Path createPack(Path folder) throws IOException {
-        String metadata = """
-                {"name": "Portal 2", "steamId": 620, "hash": "abc",
+    // Signed pack; the hash is the SHA-256 of "conteudo"
+    private static Path createPack(Path folder) throws IOException, GeneralSecurityException {
+        byte[] metadata = """
+                {"name": "Portal 2", "steamId": 620,
+                 "hash": "92359bb294288000958de4f1f20d5778681b14bfe2f0868104f79230942a6984",
                  "exePath": "bin/portal2.exe", "args": [], "compression": "ZSTD"}
-                """;
+                """.getBytes(StandardCharsets.UTF_8);
+        KeyPair keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+
         Path file = folder.resolve("jogo.pack");
         try (OutputStream out = Files.newOutputStream(file);
              ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry("metadata.json"));
-            zip.write(metadata.getBytes(StandardCharsets.UTF_8));
+            zip.write(metadata);
+            zip.putNextEntry(new ZipEntry("metadata.sig"));
+            zip.write(PackSignature.sign(metadata, keys.getPrivate()));
+            zip.putNextEntry(new ZipEntry("pack.pub"));
+            zip.write(keys.getPublic().getEncoded());
             zip.putNextEntry(new ZipEntry("game.content"));
             zip.write("conteudo".getBytes(StandardCharsets.UTF_8));
         }
