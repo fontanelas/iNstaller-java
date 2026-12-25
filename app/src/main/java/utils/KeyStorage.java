@@ -12,11 +12,12 @@ import java.security.PublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
+/** The Ed25519 key pair used to sign packs. The private key is stored unencrypted. */
 public class KeyStorage {
 
     private static final String ALGORITHM = "Ed25519";
 
-    // %LOCALAPPDATA%\iNstaller\keys
+    /** keys folder in the local application data folder. */
     public static Path defaultFolder() {
         return Path.of(System.getenv("LOCALAPPDATA"), "iNstaller", "keys");
     }

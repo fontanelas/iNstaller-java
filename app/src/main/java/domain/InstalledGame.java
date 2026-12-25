@@ -5,6 +5,15 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * A game that is installed on this computer.
+ *
+ * @param name    game name
+ * @param steamId Steam application id
+ * @param folder  installation folder
+ * @param exePath executable, relative to folder
+ * @param args    launch arguments
+ */
 public record InstalledGame(String name, int steamId, Path folder, String exePath, List<String> args) {
 
     /**

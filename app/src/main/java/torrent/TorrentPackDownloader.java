@@ -21,6 +21,10 @@ import domain.Pack;
 import download.DownloadProgress;
 import download.PackDownloader;
 
+/**
+ * Downloads packs through BitTorrent. The torrent must contain a single .pack file.
+ * A download with no progress for too long fails.
+ */
 public class TorrentPackDownloader implements PackDownloader {
 
     private static final Duration DEFAULT_STALL_TIMEOUT = Duration.ofMinutes(2);
@@ -29,6 +33,7 @@ public class TorrentPackDownloader implements PackDownloader {
     private final SettingsPack settings;
     private final Duration stallTimeout;
 
+    /** Downloader with the default settings and a two minute stall timeout. */
     public TorrentPackDownloader() {
         this(new SettingsPack(), DEFAULT_STALL_TIMEOUT);
     }

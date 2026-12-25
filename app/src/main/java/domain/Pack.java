@@ -16,6 +16,10 @@ import java.util.zip.ZipFile;
 import java.io.InputStream;
 import java.util.function.LongConsumer;
 
+/**
+ * An open .pack file: a zip with metadata.json, metadata.sig, pack.pub and game.content.
+ * Close it after use.
+ */
 public class Pack implements AutoCloseable {
 
     private final ZipFile zip;
@@ -30,6 +34,12 @@ public class Pack implements AutoCloseable {
         this.publicKey = publicKey;
     }
 
+    /**
+     * Opens a pack and checks the signature of its metadata.
+     * The content hash is not checked here, see verifyContent.
+     *
+     * @throws IOException if an entry is missing or the signature is not valid
+     */
     public static Pack open(Path file) throws IOException {
         ZipFile zip = new ZipFile(file.toFile());
 
@@ -75,6 +85,7 @@ public class Pack implements AutoCloseable {
         }
     }
 
+    /** Metadata of the game. */
     public GameMetadata metadata() {
         return metadata;
     }
@@ -101,6 +112,7 @@ public class Pack implements AutoCloseable {
         }
     }
 
+    /** Opens the compressed game. The caller closes the stream. */
     public InputStream openContent() throws IOException {
         return zip.getInputStream(content);
     }

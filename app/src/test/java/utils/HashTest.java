@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class HashTest {
 
-    // SHA-256 de "abc", valor de referência publicado na norma
+    // SHA-256 of "abc", the reference value published in the standard
     private static final String ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
     @Test

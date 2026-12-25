@@ -25,10 +25,12 @@ public record TrustedKeys(Set<String> fingerprints) {
         }
     }
 
+    /** Whether the user has already accepted this key. */
     public boolean trusts(PublicKey key) {
         return fingerprints.contains(fingerprint(key));
     }
 
+    /** Remembers this key as trusted. */
     public void trust(PublicKey key) {
         fingerprints.add(fingerprint(key));
     }

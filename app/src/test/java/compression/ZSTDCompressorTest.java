@@ -21,7 +21,7 @@ class ZSTDCompressorTest {
     @Test
     void compressedFolderExtractsTheSame() throws IOException {
         Path source = dir.resolve("origem");
-        // nome com mais de 100 caracteres, para exercitar o LONGFILE_POSIX
+        // name longer than 100 characters, to exercise LONGFILE_POSIX
         String longName = "pasta/" + "a".repeat(120) + ".txt";
         write(source.resolve("leiame.txt"), "ola");
         write(source.resolve("bin/jogo.exe"), "conteudo do jogo");

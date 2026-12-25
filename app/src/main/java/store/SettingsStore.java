@@ -6,16 +6,17 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** JsonStore com a regra que só as definições têm: discos que já não existem. */
+/** Settings on disk. A saved drive that no longer exists is replaced by the default. */
 public class SettingsStore implements Store<Settings> {
 
     private final Store<Settings> json;
 
+    /** @param file JSON file with the settings */
     public SettingsStore(Path file) {
         this.json = new JsonStore<>(file, Settings.class, Settings::defaults);
     }
 
-    // %LOCALAPPDATA%\iNstaller\settings.json
+    /** settings.json in the local application data folder. */
     public static Path defaultFile() {
         return Path.of(System.getenv("LOCALAPPDATA"), "iNstaller", "settings.json");
     }
@@ -24,7 +25,7 @@ public class SettingsStore implements Store<Settings> {
     public Settings load() throws IOException {
         Settings saved = json.load();
         Settings defaults = Settings.defaults();
-        // Um disco guardado pode já não existir (pen ou disco externo)
+        // a saved drive may be gone (USB stick or external disk)
         return new Settings(
                 existingOr(saved.installDrive(), defaults.installDrive()),
                 existingOr(saved.downloadDrive(), defaults.downloadDrive()));

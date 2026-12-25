@@ -9,6 +9,10 @@ import com.github.luben.zstd.ZstdInputStream;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 
+/**
+ * Extracts a tar archive compressed with Zstandard.
+ * Entries that would be written outside the destination are rejected.
+ */
 public class ZSTDExtractor implements Extractor {
     @Override
     public void extractFile(InputStream inputStream, Path destDir) throws IOException {
@@ -21,7 +25,7 @@ public class ZSTDExtractor implements Extractor {
                 Path target = root.resolve(entry.getName()).normalize();
 
                 if (!target.startsWith(root)) {
-                    throw new IOException("Entrada fora da pasta de destino: " + entry.getName());
+                    throw new IOException("Entry outside the destination folder: " + entry.getName());
                 }
 
                 if (entry.isDirectory()) {

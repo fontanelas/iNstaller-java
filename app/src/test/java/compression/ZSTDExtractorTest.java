@@ -48,14 +48,14 @@ class ZSTDExtractorTest {
         assertFalse(Files.exists(dir.resolve("fora.txt")));
     }
 
-    // Cria um .tar.zst em memória com as entradas dadas (nome -> texto)
+    // Builds a .tar.zst in memory with the given entries (name -> text)
     private static InputStream createTarZst(Map<String, String> files) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (TarArchiveOutputStream tar = new TarArchiveOutputStream(new ZstdOutputStream(bytes))) {
             for (Map.Entry<String, String> file : files.entrySet()) {
                 byte[] content = file.getValue().getBytes(StandardCharsets.UTF_8);
                 TarArchiveEntry entry = new TarArchiveEntry(file.getKey());
-                entry.setSize(content.length); // o tar precisa do tamanho antes dos bytes
+                entry.setSize(content.length); // tar needs the size before the bytes
                 tar.putArchiveEntry(entry);
                 tar.write(content);
                 tar.closeArchiveEntry();

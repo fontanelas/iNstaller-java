@@ -30,7 +30,7 @@ import org.libtorrent4j.swig.settings_pack;
 import domain.Pack;
 import utils.PackSignature;
 
-// Tudo corre em 127.0.0.1: não há downloads da internet
+// Everything runs on 127.0.0.1: nothing is downloaded from the internet
 @Timeout(60)
 class TorrentPackDownloaderTest {
 
@@ -48,7 +48,7 @@ class TorrentPackDownloaderTest {
 
     @Test
     void rejectsInvalidTorrentFile() throws IOException {
-        Path torrent = Files.writeString(dir.resolve("mau.torrent"), "isto não é um torrent");
+        Path torrent = Files.writeString(dir.resolve("bad.torrent"), "this is not a torrent");
 
         assertThrows(IOException.class, () -> downloader.download(torrent.toFile(), dir));
     }

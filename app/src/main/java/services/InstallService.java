@@ -19,12 +19,17 @@ import java.util.function.LongConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+/** Installs packs and records them in the library. */
 public class InstallService {
 
     private final Store<Library> libraryStore;
 
     private final Store<TrustedKeys> trustStore;
 
+    /**
+     * @param libraryStore where the library is kept
+     * @param trustStore   where the accepted keys are kept
+     */
     public InstallService(Store<Library> libraryStore, Store<TrustedKeys> trustStore) {
         this.libraryStore = libraryStore;
         this.trustStore = trustStore;

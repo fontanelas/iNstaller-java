@@ -4,6 +4,14 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * Creates packs. Not implemented yet.
+ *
+ * @param gameDir folder with the game
+ * @param exePath executable of the game
+ * @param steamId Steam application id
+ * @param args    launch arguments
+ */
 public record PackCreator(Path gameDir, Path exePath, int steamId, List<String> args) {
 
     public void createPack(Path outDir) throws IOException {

@@ -81,7 +81,7 @@ class PackTest {
     @Test
     void rejectsTamperedMetadata() throws Exception {
         Map<String, byte[]> entries = signedEntries();
-        // Altera o JSON depois de assinado
+        // Changes the JSON after it was signed
         entries.put("metadata.json", bytes(METADATA.replace("portal2.exe", "virus.exe")));
         Path file = createPack(entries);
 
@@ -107,7 +107,7 @@ class PackTest {
         assertThrows(IOException.class, () -> Pack.open(file));
     }
 
-    // Entradas de um pack válido, assinado com um par de chaves novo
+    // Entries of a valid pack, signed with a new key pair
     private static Map<String, byte[]> signedEntries() throws GeneralSecurityException {
         KeyPair keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
         byte[] json = bytes(METADATA);
@@ -124,7 +124,7 @@ class PackTest {
         return text.getBytes(StandardCharsets.UTF_8);
     }
 
-    // Cria um zip temporário com as entradas dadas (nome -> bytes)
+    // Creates a temporary zip with the given entries (name -> bytes)
     private Path createPack(Map<String, byte[]> entries) throws IOException {
         Path file = dir.resolve("test.pack");
         try (OutputStream out = Files.newOutputStream(file);
