@@ -1,5 +1,5 @@
 plugins {
-    id("java-library")
+    application
 }
 
 group = "org.example"
@@ -10,9 +10,9 @@ repositories {
 }
 
 dependencies {
-    // "api": quem usa este módulo também vê os tipos do core (Pack, PackDownloader)
-    api(project(":core"))
-
+    implementation("tools.jackson.core:jackson-databind:3.3.1")
+    implementation("com.github.luben:zstd-jni:1.6.0-3")
+    implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
     runtimeOnly("org.libtorrent4j:libtorrent4j-windows:2.1.0-39")
 
@@ -21,7 +21,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// A DLL vem dentro do jar; o Windows só a carrega se estiver num ficheiro no disco
+application {
+    mainClass = "org.example.Main"
+}
+
+// The DLL ships inside the jar; Windows can only load it from a file on disk
 val extractNatives = tasks.register<Sync>("extractNatives") {
     from(configurations.runtimeClasspath.map { classpath ->
         classpath.filter { it.name.startsWith("libtorrent4j-windows") }.map { zipTree(it) }

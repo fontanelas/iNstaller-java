@@ -9,8 +9,7 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/core" />
-            <option value="$PROJECT_DIR$/torrent" />
+            <option value="$PROJECT_DIR$/app" />
           </set>
         </option>
         <option name="myGradleHome" value="" />
