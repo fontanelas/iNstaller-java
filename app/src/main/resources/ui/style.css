@@ -1,0 +1,118 @@
+/* Layout and components. The colours come from a file in themes/, loaded after this one. */
+.root {
+    -bg: #0f1320;
+    -bg-side: #0a0d17;
+    -surface: #1a2033;
+    -surface-hover: #242c45;
+    -line: #232a40;
+    -text: #e6e9f5;
+    -muted: #8790ad;
+    -accent: #6c8cff;
+    -on-accent: #ffffff;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-base: -surface;
+    -fx-background: -bg;
+    -fx-control-inner-background: -surface;
+    -fx-accent: -accent;
+    -fx-focus-color: -accent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-color: -bg;
+    -fx-text-background-color: -text;
+}
+
+.label { -fx-text-fill: -text; }
+.label.muted { -fx-text-fill: -muted; }
+.label.brand { -fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 0 16 0 0; }
+.label.title { -fx-font-size: 20px; -fx-font-weight: bold; }
+
+.topbar {
+    -fx-background-color: -bg-side;
+    -fx-padding: 12 16 12 20;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+.details {
+    -fx-background-color: -bg-side;
+    -fx-padding: 20;
+    -fx-spacing: 10;
+    -fx-pref-width: 260;
+    -fx-max-width: 260;
+    -fx-alignment: top-center;
+}
+.detail-cover {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-min-height: 300;
+    -fx-max-height: 300;
+    -fx-min-width: 200;
+    -fx-max-width: 200;
+}
+.detail-cover .initial { -fx-font-size: 48px; -fx-text-fill: -muted; }
+.taskbar {
+    -fx-padding: 8 20 8 20;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-border-color: -line transparent transparent transparent;
+}
+
+.button {
+    -fx-background-color: -surface;
+    -fx-text-fill: -text;
+    -fx-background-radius: 8;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: -surface-hover; }
+.button:focused { -fx-border-color: -accent; -fx-border-radius: 8; }
+.button.primary { -fx-background-color: -accent; -fx-text-fill: -on-accent; }
+.button.primary:hover { -fx-background-color: derive(-accent, 12%); }
+.button.ghost { -fx-background-color: transparent; }
+.button.ghost:hover { -fx-background-color: -surface; }
+
+.text-field {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-text-fill: -text;
+    -fx-prompt-text-fill: -muted;
+    -fx-padding: 7 10 7 10;
+}
+.text-field:focused { -fx-border-color: -accent; -fx-border-radius: 8; }
+
+.scroll-pane { -fx-background-color: transparent; -fx-background: -bg; -fx-padding: 0; }
+.scroll-pane > .viewport { -fx-background-color: -bg; }
+.scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 10; }
+.scroll-bar .thumb { -fx-background-color: -surface-hover; -fx-background-radius: 5; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; }
+
+.grid { -fx-padding: 16 16 16 18; -fx-hgap: 10; -fx-vgap: 14; }
+
+/* one game: a cover and its name */
+.card { -fx-background-color: transparent; -fx-padding: 6; -fx-cursor: hand; -fx-text-fill: -text; -fx-graphic-text-gap: 8; }
+.card .cover {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-background-color: -surface;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-min-width: 164; -fx-pref-width: 164; -fx-max-width: 164;
+    -fx-min-height: 244; -fx-pref-height: 244; -fx-max-height: 244;
+}
+.card:hover .cover { -fx-border-color: -muted; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 18, 0, 0, 6); }
+.card:focused .cover, .card:selected .cover { -fx-border-color: -accent; }
+.card .initial { -fx-font-size: 36px; -fx-text-fill: -muted; }
+
+.progress-bar { -fx-pref-height: 8; }
+.progress-bar > .track { -fx-background-color: -line; -fx-background-radius: 4; }
+.progress-bar > .bar { -fx-background-color: -accent; -fx-background-radius: 4; -fx-background-insets: 0; -fx-padding: 3; }
+
+.dialog-pane { -fx-background-color: -bg; }
+.dialog-pane > .header-panel { -fx-background-color: -bg; }
+.combo-box { -fx-background-color: -surface; -fx-background-radius: 8; }
+.check-box { -fx-text-fill: -text; }
+
+.combo-box .list-cell { -fx-text-fill: -text; }
+.combo-box-popup .list-view { -fx-background-color: -surface; }
+.combo-box-popup .list-cell { -fx-background-color: -surface; -fx-text-fill: -text; }
+.combo-box-popup .list-cell:hover { -fx-background-color: -surface-hover; }

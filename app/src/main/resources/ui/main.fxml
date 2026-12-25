@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- top bar, grid of games, and a panel with the selected game on the right -->
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="ui.MainView">
+    <top>
+        <HBox styleClass="topbar">
+            <Label text="iNstaller" styleClass="brand"/>
+            <TextField fx:id="search" promptText="Search your library" prefWidth="260"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="themeBox"/>
+            <Button fx:id="settingsButton" text="Settings" styleClass="ghost"/>
+            <Button fx:id="createButton" text="Create pack" styleClass="ghost"/>
+            <Button fx:id="downloadButton" text="Download"/>
+            <Button fx:id="installButton" text="Install pack" styleClass="primary"/>
+        </HBox>
+    </top>
+    <center>
+        <StackPane>
+            <ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER">
+                <TilePane fx:id="grid" styleClass="grid"/>
+            </ScrollPane>
+            <Label fx:id="emptyMessage" styleClass="muted"/>
+        </StackPane>
+    </center>
+    <right>
+        <VBox fx:id="details" styleClass="details">
+            <StackPane fx:id="detailCover" styleClass="detail-cover"/>
+            <Label fx:id="detailName" styleClass="title" wrapText="true"/>
+            <Label fx:id="detailSteam" styleClass="muted"/>
+            <Label fx:id="detailFolder" styleClass="muted" wrapText="true"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button fx:id="playButton" text="Play" styleClass="primary" maxWidth="Infinity"/>
+            <Button fx:id="removeButton" text="Remove" styleClass="ghost" maxWidth="Infinity"/>
+        </VBox>
+    </right>
+    <bottom>
+        <HBox fx:id="taskBar" styleClass="taskbar" visible="false" managed="false">
+            <Label fx:id="status" styleClass="muted"/>
+            <ProgressBar fx:id="progress" maxWidth="Infinity" HBox.hgrow="ALWAYS" visible="false"/>
+        </HBox>
+    </bottom>
+</BorderPane>

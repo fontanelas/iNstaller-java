@@ -11,6 +11,10 @@ repositories {
 
 dependencies {
     implementation("tools.jackson.core:jackson-databind:3.3.1")
+    // JavaFX ships the Windows binaries under the "win" classifier
+    listOf("base", "graphics", "controls", "fxml").forEach {
+        implementation("org.openjfx:javafx-$it:21.0.5:win")
+    }
     implementation("com.github.luben:zstd-jni:1.6.0-3")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("org.libtorrent4j:libtorrent4j:2.1.0-39")
@@ -22,7 +26,7 @@ dependencies {
 }
 
 application {
-    mainClass = "org.example.Main"
+    mainClass = "ui.Main"
 }
 
 // The DLL ships inside the jar; Windows can only load it from a file on disk
