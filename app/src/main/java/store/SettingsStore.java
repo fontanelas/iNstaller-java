@@ -1,19 +1,18 @@
-package utils;
+package store;
+
+import domain.Settings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import domain.Settings;
-import tools.jackson.databind.ObjectMapper;
+/** JsonStore com a regra que só as definições têm: discos que já não existem. */
+public class SettingsStore implements Store<Settings> {
 
-public class SettingsStore {
-
-    private final Path file;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final Store<Settings> json;
 
     public SettingsStore(Path file) {
-        this.file = file;
+        this.json = new JsonStore<>(file, Settings.class, Settings::defaults);
     }
 
     // %LOCALAPPDATA%\iNstaller\settings.json
@@ -21,21 +20,19 @@ public class SettingsStore {
         return Path.of(System.getenv("LOCALAPPDATA"), "iNstaller", "settings.json");
     }
 
-    public Settings load() {
+    @Override
+    public Settings load() throws IOException {
+        Settings saved = json.load();
         Settings defaults = Settings.defaults();
-        if (Files.notExists(file)) {
-            return defaults;
-        }
-        Settings saved = mapper.readValue(file.toFile(), Settings.class);
         // Um disco guardado pode já não existir (pen ou disco externo)
         return new Settings(
                 existingOr(saved.installDrive(), defaults.installDrive()),
                 existingOr(saved.downloadDrive(), defaults.downloadDrive()));
     }
 
+    @Override
     public void save(Settings settings) throws IOException {
-        Files.createDirectories(file.toAbsolutePath().getParent());
-        mapper.writeValue(file.toFile(), settings);
+        json.save(settings);
     }
 
     private static Path existingOr(Path path, Path fallback) {
