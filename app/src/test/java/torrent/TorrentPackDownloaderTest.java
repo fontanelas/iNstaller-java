@@ -84,9 +84,15 @@ class TorrentPackDownloaderTest {
             String magnet = "magnet:?xt=urn:btih:" + info.infoHash().toHex()
                     + "&x.pe=127.0.0.1:" + seeder.swig().listen_port();
 
-            try (Pack pack = downloader.download(magnet, destDir)) {
+            long[] last = new long[2];
+            try (Pack pack = downloader.download(magnet, destDir, (done, total) -> {
+                last[0] = done;
+                last[1] = total;
+            })) {
                 assertEquals("Portal 2", pack.metadata().name());
             }
+            assertEquals(Files.size(original), last[0]);
+            assertEquals(Files.size(original), last[1]);
         } finally {
             seeder.stop();
         }

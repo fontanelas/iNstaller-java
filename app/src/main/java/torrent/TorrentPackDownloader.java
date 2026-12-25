@@ -18,6 +18,7 @@ import org.libtorrent4j.TorrentStatus;
 import org.libtorrent4j.swig.torrent_flags_t;
 
 import domain.Pack;
+import download.DownloadProgress;
 import download.PackDownloader;
 
 public class TorrentPackDownloader implements PackDownloader {
@@ -32,33 +33,35 @@ public class TorrentPackDownloader implements PackDownloader {
         this(new SettingsPack(), DEFAULT_STALL_TIMEOUT);
     }
 
-    // Para os testes: rede só local e tempos curtos
+    // For tests: local network only and short timeouts
     TorrentPackDownloader(SettingsPack settings, Duration stallTimeout) {
         this.settings = settings;
         this.stallTimeout = stallTimeout;
     }
 
     @Override
-    public Pack download(File torrentFile, Path destDir) throws IOException, InterruptedException {
+    public Pack download(File torrentFile, Path destDir, DownloadProgress progress)
+            throws IOException, InterruptedException {
         Objects.requireNonNull(torrentFile, "torrentFile");
         Objects.requireNonNull(destDir, "destDir");
         if (!torrentFile.isFile()) {
-            throw new IOException("Ficheiro .torrent não encontrado: " + torrentFile);
+            throw new IOException(".torrent file not found: " + torrentFile);
         }
 
         TorrentInfo info;
         try {
             info = new TorrentInfo(torrentFile);
         } catch (IllegalArgumentException e) {
-            throw new IOException("Ficheiro .torrent inválido: " + torrentFile, e);
+            throw new IOException("Invalid .torrent file: " + torrentFile, e);
         }
 
-        return download(info.infoHash(), destDir,
+        return download(info.infoHash(), destDir, progress,
                 session -> session.download(info, destDir.toFile()));
     }
 
     @Override
-    public Pack download(String magnet, Path destDir) throws IOException, InterruptedException {
+    public Pack download(String magnet, Path destDir, DownloadProgress progress)
+            throws IOException, InterruptedException {
         Objects.requireNonNull(magnet, "magnet");
         Objects.requireNonNull(destDir, "destDir");
 
@@ -66,15 +69,15 @@ public class TorrentPackDownloader implements PackDownloader {
         try {
             hash = AddTorrentParams.parseMagnetUri(magnet).getInfoHashes().getBest();
         } catch (IllegalArgumentException e) {
-            throw new IOException("Magnet inválido: " + magnet, e);
+            throw new IOException("Invalid magnet: " + magnet, e);
         }
 
-        // A sessão pede os metadados aos peers e continua logo para o download
-        return download(hash, destDir,
+        // The session asks peers for the metadata and goes straight on to the download
+        return download(hash, destDir, progress,
                 session -> session.download(magnet, destDir.toFile(), new torrent_flags_t()));
     }
 
-    private Pack download(Sha1Hash hash, Path destDir, Starter starter)
+    private Pack download(Sha1Hash hash, Path destDir, DownloadProgress progress, Starter starter)
             throws IOException, InterruptedException {
         Files.createDirectories(destDir);
 
@@ -83,16 +86,16 @@ public class TorrentPackDownloader implements PackDownloader {
         session.start(new SessionParams(settings));
         try {
             starter.start(session);
-            pack = destDir.resolve(waitUntilFinished(session, hash));
+            pack = destDir.resolve(waitUntilFinished(session, hash, progress));
         } finally {
             session.stop();
         }
-        // Só depois de parar a sessão é que o ficheiro está todo no disco e livre
+        // Only after the session stops is the file fully on disk and released
         return Pack.open(pack);
     }
 
-    // Devolve o nome do ficheiro descarregado
-    private String waitUntilFinished(SessionManager session, Sha1Hash hash)
+    // Returns the name of the downloaded file
+    private String waitUntilFinished(SessionManager session, Sha1Hash hash, DownloadProgress progress)
             throws IOException, InterruptedException {
         long lastDone = 0;
         long lastProgress = System.nanoTime();
@@ -102,12 +105,16 @@ public class TorrentPackDownloader implements PackDownloader {
             if (handle != null && handle.isValid()) {
                 TorrentStatus status = handle.status();
                 if (status.errorCode().isError()) {
-                    throw new IOException("Erro no download: " + status.errorCode().getMessage());
+                    throw new IOException("Download error: " + status.errorCode().getMessage());
+                }
+                // the total is 0 until a magnet has received its metadata
+                if (status.totalWanted() > 0) {
+                    progress.update(status.totalWantedDone(), status.totalWanted());
                 }
                 if (status.isFinished()) {
                     TorrentInfo info = handle.torrentFile();
                     if (info.numFiles() != 1) {
-                        throw new IOException("O torrent tem de conter um único ficheiro .pack");
+                        throw new IOException("The torrent must contain a single .pack file");
                     }
                     return info.name();
                 }
@@ -117,7 +124,7 @@ public class TorrentPackDownloader implements PackDownloader {
                 }
             }
             if (System.nanoTime() - lastProgress > stallTimeout.toNanos()) {
-                throw new IOException("Download parado há " + stallTimeout.toSeconds() + " segundos");
+                throw new IOException("Download stalled for " + stallTimeout.toSeconds() + " seconds");
             }
             Thread.sleep(POLL_MILLIS);
         }
