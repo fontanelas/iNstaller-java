@@ -1,0 +1,48 @@
+# Builds the portable zip and the setup wizard. A tag such as v0.1.0 also publishes them as a release.
+name: gradle-publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    # has WiX 3, which jpackage needs for the wizard
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path app/build.gradle.kts -Pattern '^version = "(.+)"').Matches.Groups[1].Value
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+              throw "Tag $env:GITHUB_REF_NAME does not match version $version in app/build.gradle.kts"
+          }
+
+      - name: Test and package
+        run: ./gradlew.bat test portable installer --console=plain
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iNstaller-windows
+          path: app/build/dist/*
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem app/build/dist/*).FullName --title $env:GITHUB_REF_NAME --generate-notes
