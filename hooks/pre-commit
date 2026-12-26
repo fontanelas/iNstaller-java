@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs the tests before each commit and stops the commit if any of them fails.
+# Turn it on once per clone:   git config core.hooksPath hooks
+# Skip it once:                git commit --no-verify
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+echo "pre-commit: running the tests..."
+if ! sh ./gradlew test --console=plain -q; then
+    echo "pre-commit: tests failed, nothing was committed." >&2
+    exit 1
+fi

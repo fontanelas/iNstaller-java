@@ -6,3 +6,6 @@ gradlew      text eol=lf
 # Scripts gerados pelo Gradle: não contam para a barra de linguagens do GitHub
 gradlew      linguist-generated
 gradlew.bat  linguist-generated
+
+# Hooks run with sh, which needs LF
+hooks/*      text eol=lf
