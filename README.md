@@ -64,6 +64,12 @@ The signature shows that a pack was not changed after it was signed, and by whic
 
 **Sharing → Share a pack** writes a `<pack>.torrent` next to the pack. Send that file to your friends; they open it with **Download**. For friends outside your network, type your public address and forward ports **6969** (tracker) and **6881** (torrent) on your router. Only share games you have the right to share.
 
+**Tip: use a VPN such as [Hamachi](https://vpn.net/).** The tracker uses plain HTTP, so someone on the network path could see its secret key and use it to download your pack. A VPN encrypts that traffic and you do not need to forward any ports:
+
+1. Everyone installs Hamachi and joins the same network.
+2. Before choosing the pack, type your Hamachi IPv4 address (it starts with `25.`) as the address your friends use. The address is saved inside the `.torrent`.
+3. If Windows Firewall asks, allow iNstaller.
+
 ### Where things are kept
 
 - Games: `<drive>\iNstaller\games`
