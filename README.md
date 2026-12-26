@@ -35,7 +35,16 @@ A small launcher to pack, share, install and play your games, with a console-sty
 
 ## Getting started
 
-There are no releases yet, so run it from source. You need **Windows** (64-bit) and **JDK 21**.
+Download it from the [latest release](https://github.com/fontanelas/iNstaller-java/releases/latest). You need **Windows** (64-bit); Java is included.
+
+- **Setup** (`...-windows-setup.exe`): installs it, with a Start menu entry.
+- **Portable** (`...-windows-portable.zip`): unzip and run `iNstaller.exe`.
+
+The files are not code signed, so Windows SmartScreen may warn you: choose **More info → Run anyway** if you trust them.
+
+### Run from source
+
+You need **JDK 21**.
 
 ```powershell
 git clone https://github.com/fontanelas/iNstaller-java.git
