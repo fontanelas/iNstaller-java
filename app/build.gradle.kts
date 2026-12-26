@@ -86,6 +86,10 @@ val packageInput = tasks.register<Sync>("packageInput") {
     into(packageDir.resolve("input"))
 }
 
+val memoryOptions = listOf(
+    "-Xms16m", "-Xmx256m", "-XX:+UseSerialGC", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=30",
+)
+
 val appImage = tasks.register<Exec>("appImage") {
     description = "Builds the program folder, with iNstaller.exe and its Java."
     dependsOn(packageInput)
@@ -103,6 +107,10 @@ val appImage = tasks.register<Exec>("appImage") {
         "--jlink-options", "--strip-native-commands --strip-debug --no-man-pages --no-header-files --compress zip-6",
         "--java-options", "-Dlibtorrent4j.jni.path=\$APPDIR\\libtorrent4j.dll",
         "--java-options", "--enable-native-access=ALL-UNNAMED",
+    )
+    // keep the memory low: a small heap that is handed back to Windows when it is not used
+    args(
+        memoryOptions.flatMap { listOf("--java-options", it) },
     )
 }
 

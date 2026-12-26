@@ -2,6 +2,8 @@ package ui;
 
 import ui.utils.I18n;
 import domain.InstalledGame;
+import javafx.geometry.Bounds;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
@@ -52,6 +54,10 @@ import ui.utils.Utils;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Set;
+import java.util.Objects;
+import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -99,17 +105,30 @@ public class LibraryUI {
         }
     }
 
-    // Covers are decoded at twice the size of the showcase, to stay sharp on scaled screens
-    private static final double COVER_WIDTH = 440;
-    private static final double COVER_HEIGHT = 660;
+    // Covers are decoded at twice the size of a card, to stay sharp on scaled screens
+    private static final double COVER_WIDTH = 288;
+    private static final double COVER_HEIGHT = 432;
+    // background images are large, so only the last few are kept
+    private static final int HEROES_KEPT = 3;
+    // cards this close to the visible part of the shelf already get their cover
+    private static final double AHEAD = 320;
     private static final Image NO_COVER = new Image(
             LibraryUI.class.getResource("/ui/no-cover.png").toExternalForm(),
             COVER_WIDTH, COVER_HEIGHT, true, true);
 
-    private final Map<Path, Image> loaded = new HashMap<>();
+    // only what can be seen is kept decoded: the covers in view and the latest heroes
+    private final Map<Path, Image> coverImages = new HashMap<>();
+    private final Map<Path, Image> heroImages = new LinkedHashMap<>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Path, Image> eldest) {
+            return size() > HEROES_KEPT;
+        }
+    };
     private final ToggleGroup selection = new ToggleGroup();
-    private final Map<String, Image> covers = new HashMap<>();
-    private final Map<String, Image> heroes = new HashMap<>();
+    // by game name
+    private final Map<String, Path> covers = new HashMap<>();
+    private final Map<String, Path> heroes = new HashMap<>();
+    private boolean updatingCovers;
     private List<InstalledGame> games = List.of();
     private String showcased;
     private boolean rebuilding;
@@ -171,6 +190,8 @@ public class LibraryUI {
                 e.consume();
             }
         });
+        scroll.hvalueProperty().addListener((property, before, after) -> requestCovers());
+        scroll.viewportBoundsProperty().addListener((property, before, after) -> requestCovers());
         refresh();
     }
 
@@ -261,11 +282,17 @@ public class LibraryUI {
                 }));
     }
 
-    /** Drops the cover of a game, so that an old one is not shown after an edit. */
+    /** Drops the images of a game, so that old ones are not shown after an edit. */
     public void forgetCover(String gameName) {
         UiThread.run(() -> {
-            covers.remove(gameName);
-            heroes.remove(gameName);
+            Path cover = covers.remove(gameName);
+            if (cover != null) {
+                coverImages.remove(cover);
+            }
+            Path hero = heroes.remove(gameName);
+            if (hero != null) {
+                heroImages.remove(hero);
+            }
             refresh();
         });
     }
@@ -273,40 +300,68 @@ public class LibraryUI {
     /** Wide image of a game, shown behind everything while it is selected. */
     public void showHero(String gameName, Path file) {
         UiThread.run(() -> {
-            Image image = loaded.computeIfAbsent(file,
-                    path -> new Image(path.toUri().toString(), 1920, 1080, true, true));
-            if (!image.isError()) {
-                heroes.put(gameName, image);
-                updateSelection();
-            }
+            heroes.put(gameName, file);
+            updateSelection();
         });
     }
 
-    /** Cover of a game, ideally 600x900. Without one a placeholder is shown. */
-    public void showCover(String gameName, Image cover) {
-        UiThread.run(() -> {
-            covers.put(gameName, cover);
-            refresh();
-        });
-    }
-
-    /**
-     * Cover of a game from an image file. Each file is read once, in the background,
-     * and kept in memory at a reduced size.
-     */
+    /** Cover of a game, ideally 600x900, from an image file. Without one a placeholder is shown. */
     public void showCover(String gameName, Path file) {
         UiThread.run(() -> {
-            Image image = loaded.computeIfAbsent(file, path ->
-                    new Image(path.toUri().toString(), COVER_WIDTH, COVER_HEIGHT, true, true, true));
-            if (!image.isError()) {
-                image.errorProperty().addListener((property, before, failed) -> {
-                    loaded.remove(file);
-                    covers.remove(gameName);
-                    refresh();
-                });
-                showCover(gameName, image);
-            }
+            covers.put(gameName, file);
+            requestCovers();
+            updateSelection();
         });
+    }
+
+    // Read in the background the first time it is needed; null without a file
+    private Image coverImage(Path file) {
+        return file == null ? null : coverImages.computeIfAbsent(file, path ->
+                new Image(path.toUri().toString(), COVER_WIDTH, COVER_HEIGHT, true, true, true));
+    }
+
+    private Image heroImage(Path file) {
+        if (file == null) {
+            return null;
+        }
+        Image image = heroImages.computeIfAbsent(file,
+                path -> new Image(path.toUri().toString(), 1920, 1080, true, true));
+        return image.isError() ? null : image;
+    }
+
+    // Several changes arrive together, so the shelf is looked at once, after the layout
+    private void requestCovers() {
+        if (!updatingCovers) {
+            updatingCovers = true;
+            Platform.runLater(this::updateCovers);
+        }
+    }
+
+    // Gives a cover to the cards in view and takes it from the others, to free the memory
+    private void updateCovers() {
+        updatingCovers = false;
+        double width = scroll.getViewportBounds().getWidth();
+        double start = Math.max(0, grid.getWidth() - width) * scroll.getHvalue();
+        Set<Path> used = new HashSet<>();
+        for (Node node : grid.getChildren()) {
+            ToggleButton card = (ToggleButton) node;
+            Bounds place = card.getBoundsInParent();
+            boolean inView = place.getWidth() > 0
+                    && place.getMaxX() > start - AHEAD && place.getMinX() < start + width + AHEAD;
+            InstalledGame game = (InstalledGame) card.getUserData();
+            Path file = inView ? covers.get(game.name()) : null;
+            StackPane box = (StackPane) card.getGraphic();
+            if (!Objects.equals(box.getUserData(), file)) {
+                box.setUserData(file);
+                fillCover(box, game, coverImage(file), 144, 216);
+            }
+            if (file != null) {
+                used.add(file);
+            }
+        }
+        // without a hero, the cover of the chosen game is also behind the screen
+        selectedGame().map(game -> covers.get(game.name())).ifPresent(used::add);
+        coverImages.keySet().retainAll(used);
     }
 
     /** Game selected in the grid. */
@@ -443,6 +498,7 @@ public class LibraryUI {
             keep.setSelected(true);
         }
         rebuilding = false;
+        requestCovers();
 
         emptyMessage.setText(games.isEmpty()
                 ? I18n.t("library.empty")
@@ -457,7 +513,7 @@ public class LibraryUI {
     private ToggleButton card(InstalledGame game) {
         StackPane cover = new StackPane();
         cover.getStyleClass().add("cover");
-        fillCover(cover, game, 144, 216);
+        fillCover(cover, game, null, 144, 216);
 
         ToggleButton card = new ToggleButton(null, cover);
         card.getStyleClass().setAll("card");
@@ -467,6 +523,8 @@ public class LibraryUI {
         card.setAccessibleText(game.name());
         card.setTooltip(new Tooltip(game.name()));
         card.setUserData(game);
+        // its place is only known after the layout
+        card.boundsInParentProperty().addListener((property, before, after) -> requestCovers());
         card.setToggleGroup(selection);
         Animations.liftWhenActive(card);
         return card;
@@ -573,8 +631,7 @@ public class LibraryUI {
     }
 
     // The cover image, or the grey picture with the name of the game
-    private void fillCover(StackPane box, InstalledGame game, double width, double height) {
-        Image image = covers.get(game.name());
+    private void fillCover(StackPane box, InstalledGame game, Image image, double width, double height) {
         ImageView view = new ImageView(image != null ? image : NO_COVER);
         view.setFitWidth(width);
         view.setFitHeight(height);
@@ -606,7 +663,8 @@ public class LibraryUI {
             showBackdrop(null, null);
             return;
         }
-        showBackdrop(heroes.get(game.name()), covers.get(game.name()));
+        Image hero = heroImage(heroes.get(game.name()));
+        showBackdrop(hero, hero != null ? null : coverImage(covers.get(game.name())));
         detailName.setText(game.name());
         detailFolder.setText(game.version() == null
                 ? game.folder().toString()
