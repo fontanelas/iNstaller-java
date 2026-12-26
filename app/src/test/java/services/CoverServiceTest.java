@@ -2,6 +2,7 @@ package services;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,9 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,7 +55,7 @@ class CoverServiceTest {
                 status = 404;
             } else if (path.startsWith("/api/v2/search/")) {
                 body = json("{\"success\":true,\"data\":[{\"id\":7,\"name\":\"Some Game\"}]}");
-            } else if (path.startsWith("/api/v2/grids/")) {
+            } else if (path.startsWith("/api/v2/grids/") || path.startsWith("/api/v2/heroes/")) {
                 body = json("{\"success\":true,\"data\":[{\"url\":\"" + base + "/image.png\"}]}");
             }
             exchange.sendResponseHeaders(status, body.length);
@@ -78,6 +82,17 @@ class CoverServiceTest {
     }
 
     @Test
+    void keepsTheHeroApartFromTheCover() throws Exception {
+        CoverService service = new CoverService(dir, "good-key", api);
+
+        Path cover = service.cover(620, "Portal 2").orElseThrow();
+        Path hero = service.hero(620, "Portal 2").orElseThrow();
+
+        assertNotEquals(cover, hero);
+        assertEquals("/api/v2/heroes/steam/620 Bearer good-key", requests.get(2));
+    }
+
+    @Test
     void searchesByNameWithoutSteamId() throws Exception {
         new CoverService(dir, "good-key", api).cover(0, "Some Game/..").orElseThrow();
 
@@ -92,6 +107,30 @@ class CoverServiceTest {
 
         assertTrue(new CoverService(dir, " ", api).cover(620, "Portal 2").isEmpty());
         assertTrue(requests.isEmpty());
+    }
+
+    @Test
+    void asksAgainForAMissingCoverOnlyAfterAWhile() throws Exception {
+        CoverService service = new CoverService(dir, "good-key", api);
+        service.cover(404, "Unknown");
+        service.cover(404, "Unknown");
+        assertEquals(1, requests.size());
+
+        Files.setLastModifiedTime(dir.resolve("steam-404.none"),
+                FileTime.from(Instant.now().minus(Duration.ofDays(8))));
+        service.cover(404, "Unknown");
+        assertEquals(2, requests.size());
+    }
+
+    @Test
+    void savesReadsAndRemovesTheKey() throws IOException {
+        Path file = dir.resolve("sub").resolve("steamgriddb.key");
+
+        CoverService.saveKey(file, " abc ");
+        assertEquals("abc", CoverService.readKey(file));
+
+        CoverService.saveKey(file, "  ");
+        assertEquals("", CoverService.readKey(file));
     }
 
     @Test

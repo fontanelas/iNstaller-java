@@ -16,10 +16,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
- * Covers of games, taken from SteamGridDB and kept on disk. Calls block, so run
+ * Covers and background images of games, taken from SteamGridDB and kept on disk. Calls block, so run
  * them outside the interface thread.
  */
 public class CoverService {
@@ -27,7 +28,10 @@ public class CoverService {
     private static final URI STEAMGRIDDB = URI.create("https://www.steamgriddb.com/api/v2/");
     // JavaFX cannot open WebP, so only PNG and JPEG are asked for
     private static final String FILTERS = "?dimensions=600x900&mimes=image/png,image/jpeg&types=static";
+    private static final String HERO_FILTERS = "?dimensions=1920x620&mimes=image/png,image/jpeg&types=static";
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
+    // how long a game without cover is remembered before asking again
+    private static final Duration RETRY_AFTER = Duration.ofDays(7);
 
     private final Path cacheFolder;
     private final String apiKey;
@@ -67,6 +71,16 @@ public class CoverService {
         return Files.exists(file) ? Files.readString(file).trim() : "";
     }
 
+    /** Keeps the key in the file; a blank key removes it. */
+    public static void saveKey(Path file, String key) throws IOException {
+        if (key.isBlank()) {
+            Files.deleteIfExists(file);
+        } else {
+            Files.createDirectories(file.toAbsolutePath().getParent());
+            Files.writeString(file, key.trim());
+        }
+    }
+
     /**
      * The cover of a game, downloading it the first time.
      *
@@ -75,32 +89,58 @@ public class CoverService {
      * @throws IOException if SteamGridDB cannot be reached or rejects the key
      */
     public Optional<Path> cover(int steamId, String name) throws IOException, InterruptedException {
-        Path file = cacheFolder.resolve(cacheName(steamId, name));
+        return image("grids", FILTERS, cacheName(steamId, name), steamId, name);
+    }
+
+    /**
+     * The wide background image of a game ("hero"), downloading it the first time.
+     * Same parameters and result as cover.
+     */
+    public Optional<Path> hero(int steamId, String name) throws IOException, InterruptedException {
+        return image("heroes", HERO_FILTERS, "hero-" + cacheName(steamId, name), steamId, name);
+    }
+
+    private Optional<Path> image(String kind, String filters, String cached, int steamId, String name)
+            throws IOException, InterruptedException {
+        Path file = cacheFolder.resolve(cached);
         if (Files.exists(file)) {
             return Optional.of(file);
         }
-        if (apiKey.isEmpty()) {
+        Path missing = cacheFolder.resolve(cached + ".none");
+        if (apiKey.isEmpty() || isRecent(missing)) {
             return Optional.empty();
         }
 
-        String grids;
+        String images;
         if (steamId > 0) {
-            grids = "grids/steam/" + steamId;
+            images = kind + "/steam/" + steamId;
         } else {
             String term = URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20");
             int id = firstResult("search/autocomplete/" + term).path("id").asInt(0);
             if (id == 0) {
-                return Optional.empty();
+                return remember(missing);
             }
-            grids = "grids/game/" + id;
+            images = kind + "/game/" + id;
         }
 
-        String url = firstResult(grids + FILTERS).path("url").asString("");
+        String url = firstResult(images + filters).path("url").asString("");
         if (url.isEmpty()) {
-            return Optional.empty();
+            return remember(missing);
         }
         download(URI.create(url), file);
         return Optional.of(file);
+    }
+
+    private static boolean isRecent(Path marker) throws IOException {
+        return Files.exists(marker)
+                && Files.getLastModifiedTime(marker).toInstant().isAfter(Instant.now().minus(RETRY_AFTER));
+    }
+
+    // An empty file records that SteamGridDB has nothing for this game
+    private Optional<Path> remember(Path marker) throws IOException {
+        Files.createDirectories(cacheFolder);
+        Files.write(marker, new byte[0]);
+        return Optional.empty();
     }
 
     // The first element of "data", or a missing node if nothing was found
