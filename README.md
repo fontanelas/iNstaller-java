@@ -20,6 +20,8 @@ A small launcher to pack, share, install and play your games, with a console-sty
 - **Sharing:** seed your packs with a built-in private tracker, no external server needed.
 - **Background mode:** closing the window while something is running keeps it going next to the clock.
 - **Themes:** Graphite, Midnight, Mocha, Miami, Snow, Mint and Lavender.
+- **Languages:** English, Portuguese (Portugal), Spanish and French; follows the system, and can be changed in the side menu.
+- **Sounds:** short interface sounds, which can be turned off in Settings.
 
 ## Screenshots
 
@@ -87,6 +89,12 @@ Built with Java 21, JavaFX (FXML + CSS), Gradle, Jackson, zstd-jni, Commons Comp
 ## Authors
 
 Made by [fontanelas](https://github.com/fontanelas), together with [Claude](https://claude.com/claude-code), Anthropic's AI assistant, which helped with the code, the interface and this README.
+
+## Disclaimer
+
+iNstaller is a tool to pack, share and install games. It comes with no games, and it is not meant for piracy. Only pack, share and download material that you own or have permission to distribute.
+
+You are solely responsible for how you use it. The authors do not accept responsibility for the use of copyrighted material, for piracy or for any other unlawful use, nor for damage caused by packs created or shared by others.
 
 ## License
 
