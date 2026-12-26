@@ -41,7 +41,8 @@
 /* a hero is a sharp band that fades into the background of the theme, so no scrim over it */
 .stage.with-hero .backdrop .image-view { -fx-opacity: 0.85; }
 .stage.with-hero .scrim { -fx-background-color: transparent; }
-.stage.with-hero .showcase .label { -fx-effect: dropshadow(gaussian, -bg, 12, 0.6, 0, 0); }
+/* only the name and the folder: the Manage menu counts as being inside the showcase too */
+.stage.with-hero .showcase > .label { -fx-effect: dropshadow(gaussian, -bg, 12, 0.6, 0, 0); }
 .scrim { -fx-background-color: linear-gradient(to right, -bg 0%, transparent 75%),
                                linear-gradient(to top, -bg-side 18%, transparent 65%); }
 .showcase { -fx-alignment: bottom-left; -fx-spacing: 6; -fx-padding: 20 56 8 44; }

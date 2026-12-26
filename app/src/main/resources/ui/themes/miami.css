@@ -66,6 +66,7 @@
 .menu-item:focused, .combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected {
     -fx-background-color: -selection;
 }
+.menu-item:focused .icon { -fx-stroke: -on-accent; }
 .menu-item:focused > .label, .combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected {
     -fx-text-fill: -on-accent;
 }
