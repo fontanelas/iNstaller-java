@@ -26,8 +26,10 @@ public class Pack implements AutoCloseable {
     private final GameMetadata metadata;
     private final ZipEntry content;
     private final PublicKey publicKey;
+    private final Path file;
 
-    private Pack(ZipFile zip, GameMetadata metadata, ZipEntry content, PublicKey publicKey) {
+    private Pack(Path file, ZipFile zip, GameMetadata metadata, ZipEntry content, PublicKey publicKey) {
+        this.file = file;
         this.zip = zip;
         this.metadata = metadata;
         this.content = content;
@@ -58,7 +60,7 @@ public class Pack implements AutoCloseable {
 
             GameMetadata metadata = JsonParser.parseJson(new ByteArrayInputStream(json));
 
-            return new Pack(zip, metadata, content, pk);
+            return new Pack(file, zip, metadata, content, pk);
 
         }
         catch (RuntimeException | IOException e) {
@@ -83,6 +85,11 @@ public class Pack implements AutoCloseable {
         try (InputStream in = zip.getInputStream(requireEntry(zip, name))) {
             return in.readAllBytes();
         }
+    }
+
+    /** The .pack file that was opened. */
+    public Path file() {
+        return file;
     }
 
     /** Metadata of the game. */

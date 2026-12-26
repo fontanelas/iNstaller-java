@@ -37,6 +37,26 @@ public record Library(Map<String, InstalledGame> games) {
     }
 
     /**
+     * Replaces a game, which may get a new name.
+     *
+     * @param name current name of the game
+     * @throws IllegalArgumentException if there is no game with that name, or the new
+     *                                  name belongs to another game
+     */
+    public void update(String name, InstalledGame game) {
+        InstalledGame current = games.get(name);
+        if (current == null) {
+            throw new IllegalArgumentException("Game does not exist: " + name);
+        }
+        InstalledGame other = games.get(game.name());
+        if (other != null && other != current) {
+            throw new IllegalArgumentException("Game already exists: " + game.name());
+        }
+        games.remove(name); // otherwise a change of case would keep the old key
+        games.put(game.name(), game);
+    }
+
+    /**
      * Removes a game from the library. Its files are not deleted.
      *
      * @throws IllegalArgumentException if there is no game with that name

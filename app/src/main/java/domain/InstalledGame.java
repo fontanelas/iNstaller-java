@@ -13,8 +13,15 @@ import java.util.List;
  * @param folder  installation folder
  * @param exePath executable, relative to folder
  * @param args    launch arguments
+ * @param version version of the game, or null
  */
-public record InstalledGame(String name, int steamId, Path folder, String exePath, List<String> args) {
+public record InstalledGame(String name, int steamId, Path folder, String exePath, List<String> args,
+                            String version) {
+
+    /** A game without a version. */
+    public InstalledGame(String name, int steamId, Path folder, String exePath, List<String> args) {
+        this(name, steamId, folder, exePath, args, null);
+    }
 
     /**
      * Full path of the game executable. exePath comes from the pack, so it is

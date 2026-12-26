@@ -42,6 +42,27 @@ class LibraryTest {
     }
 
     @Test
+    void renamesAGame() {
+        Library library = new Library(Map.of("Portal 2", PORTAL));
+        InstalledGame renamed = new InstalledGame("PORTAL 2", 620, PORTAL.folder(), PORTAL.exePath(), List.of());
+
+        library.update("portal 2", renamed);
+
+        assertEquals(List.of("PORTAL 2"), List.copyOf(library.games().keySet()));
+    }
+
+    @Test
+    void doesNotRenameOverAnotherGame() {
+        InstalledGame celeste =
+                new InstalledGame("Celeste", 0, Path.of("Celeste"), "Celeste.exe", List.of());
+        Library library = new Library(Map.of("Portal 2", PORTAL, "Celeste", celeste));
+        InstalledGame clash = new InstalledGame("Portal 2", 0, celeste.folder(), celeste.exePath(), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> library.update("Celeste", clash));
+        assertEquals(PORTAL, library.find("Portal 2").orElseThrow());
+    }
+
+    @Test
     void librariesDoNotShareGames() {
         new Library(Map.of()).add(PORTAL);
 

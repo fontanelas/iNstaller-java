@@ -26,8 +26,15 @@ import java.util.zip.ZipOutputStream;
  * @param exePath executable of the game, inside gameDir (absolute or relative to it)
  * @param steamId Steam application id
  * @param args    launch arguments
+ * @param version version of the game, or null
  */
-public record PackCreator(String name, Path gameDir, Path exePath, int steamId, List<String> args) {
+public record PackCreator(String name, Path gameDir, Path exePath, int steamId, List<String> args,
+                          String version) {
+
+    /** A game without a version. */
+    public PackCreator(String name, Path gameDir, Path exePath, int steamId, List<String> args) {
+        this(name, gameDir, exePath, steamId, args, null);
+    }
 
     /**
      * Writes outDir/name.pack, signed with the given keys.
@@ -69,7 +76,8 @@ public record PackCreator(String name, Path gameDir, Path exePath, int steamId, 
             }
 
             GameMetadata metadata = new GameMetadata(name, steamId, hash,
-                    root.relativize(executable).toString().replace('\\', '/'), args, "ZSTD");
+                    root.relativize(executable).toString().replace('\\', '/'), args, "ZSTD",
+                    version == null || version.isBlank() ? null : version.trim());
             byte[] json = new ObjectMapper().writeValueAsBytes(metadata);
             byte[] signature = PackSignature.sign(json, keys.getPrivate());
 

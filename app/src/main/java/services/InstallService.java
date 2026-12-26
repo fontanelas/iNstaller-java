@@ -7,17 +7,16 @@ import domain.Library;
 import domain.Pack;
 import domain.TrustedKeys;
 import store.Store;
+import utils.Delete;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PublicKey;
-import java.util.Comparator;
-import java.util.List;
 import java.util.function.LongConsumer;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
+
 
 /** Installs packs and records them in the library. */
 public class InstallService {
@@ -62,7 +61,7 @@ public class InstallService {
             }
             // rejects a bad exePath before anything is written
             InstalledGame game = new InstalledGame(metadata.name(), metadata.steamId(), target,
-                    metadata.exePath(), metadata.args());
+                    metadata.exePath(), metadata.args(), metadata.version());
             game.executable();
 
             requireTrust(pack.publicKey(), askTrust);
@@ -101,19 +100,8 @@ public class InstallService {
             }
             Files.move(temporary, target);
         } catch (IOException | RuntimeException e) {
-            deleteRecursively(temporary);
+            Delete.deleteRecursively(temporary);
             throw e;
-        }
-    }
-
-    private static void deleteRecursively(Path folder) throws IOException {
-        List<Path> paths;
-        try (Stream<Path> walk = Files.walk(folder)) {
-            // children before their parents
-            paths = walk.sorted(Comparator.reverseOrder()).toList();
-        }
-        for (Path path : paths) {
-            Files.delete(path);
         }
     }
 }
