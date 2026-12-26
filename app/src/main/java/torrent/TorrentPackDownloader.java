@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.util.Objects;
 
 import org.libtorrent4j.AddTorrentParams;
+import org.libtorrent4j.AnnounceEntry;
 import org.libtorrent4j.SessionManager;
 import org.libtorrent4j.SessionParams;
 import org.libtorrent4j.SettingsPack;
@@ -15,6 +16,8 @@ import org.libtorrent4j.Sha1Hash;
 import org.libtorrent4j.TorrentHandle;
 import org.libtorrent4j.TorrentInfo;
 import org.libtorrent4j.TorrentStatus;
+import org.libtorrent4j.swig.libtorrent;
+import org.libtorrent4j.swig.string_vector;
 import org.libtorrent4j.swig.torrent_flags_t;
 
 import domain.Pack;
@@ -60,8 +63,10 @@ public class TorrentPackDownloader implements PackDownloader {
             throw new IOException("Invalid .torrent file: " + torrentFile, e);
         }
 
-        return download(info.infoHash(), destDir, progress,
-                session -> session.download(info, destDir.toFile()));
+        return download(info.infoHash(), destDir, progress, session -> {
+            session.download(info, destDir.toFile());
+            addTrackers(session, info.infoHash(), torrentFile);
+        });
     }
 
     @Override
@@ -135,7 +140,26 @@ public class TorrentPackDownloader implements PackDownloader {
         }
     }
 
+    // Adding a torrent this way ignores the trackers written in the file, and a
+    // private torrent has no other way of finding peers
+    private static void addTrackers(SessionManager session, Sha1Hash hash, File torrentFile)
+            throws IOException, InterruptedException {
+        string_vector trackers = libtorrent.load_torrent_file(torrentFile.getAbsolutePath()).getTrackers();
+        TorrentHandle handle = session.find(hash);
+        // the torrent is added in the background
+        for (int i = 0; handle == null && i < 50; i++) {
+            Thread.sleep(POLL_MILLIS / 4);
+            handle = session.find(hash);
+        }
+        if (handle == null) {
+            throw new IOException("The torrent could not be added");
+        }
+        for (int i = 0; i < trackers.size(); i++) {
+            handle.addTracker(new AnnounceEntry(trackers.get(i)));
+        }
+    }
+
     private interface Starter {
-        void start(SessionManager session);
+        void start(SessionManager session) throws IOException, InterruptedException;
     }
 }
