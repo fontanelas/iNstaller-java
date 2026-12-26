@@ -1,4 +1,4 @@
-package ui;
+package ui.utils;
 
 import javafx.application.Platform;
 
@@ -7,12 +7,12 @@ import java.util.concurrent.FutureTask;
 import java.util.function.Supplier;
 
 /** Lets background work talk to JavaFX safely. */
-final class UiThread {
+public final class UiThread {
 
     private UiThread() {
     }
 
-    static void run(Runnable action) {
+    public static void run(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();
         } else {
@@ -21,7 +21,7 @@ final class UiThread {
     }
 
     /** Runs on the JavaFX thread and waits for the result. */
-    static <T> T ask(Supplier<T> question) {
+    public static <T> T ask(Supplier<T> question) {
         if (Platform.isFxApplicationThread()) {
             return question.get();
         }

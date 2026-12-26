@@ -6,6 +6,8 @@ import javafx.application.Application;
 public class Main {
 
     public static void main(String[] args) {
+        // smooth text in greys instead of the Windows colour fringes
+        System.setProperty("prism.lcdtext", "false");
         Application.launch(App.class, args);
     }
 }

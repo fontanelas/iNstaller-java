@@ -1,17 +1,19 @@
-/* Layout and components. The colours come from a file in themes/, loaded after this one. */
+/* Layout and components. The colours come from a file in themes/, loaded after this one.
+   Idea: a private collection. One lit showcase, and a shelf with a thin metal ledge. */
 .root {
-    -bg: #0f1320;
-    -bg-side: #0a0d17;
-    -surface: #1a2033;
-    -surface-hover: #242c45;
-    -line: #232a40;
-    -text: #e6e9f5;
-    -muted: #8790ad;
-    -accent: #6c8cff;
-    -on-accent: #ffffff;
+    -bg: #10231d;
+    -bg-side: #0b1a15;
+    -surface: #17332a;
+    -surface-hover: #21453a;
+    -glow: #1f4a3a;
+    -line: #2f4f42;
+    -text: #f1ead9;
+    -muted: #9fb3a5;
+    -accent: #c9a961;
+    -on-accent: #14211b;
 
-    -fx-font-family: "Segoe UI";
-    -fx-font-size: 13px;
+    -fx-font-family: "Outfit";
+    -fx-font-size: 14px;
     -fx-base: -surface;
     -fx-background: -bg;
     -fx-control-inner-background: -surface;
@@ -24,95 +26,201 @@
 
 .label { -fx-text-fill: -text; }
 .label.muted { -fx-text-fill: -muted; }
-.label.brand { -fx-font-size: 18px; -fx-font-weight: bold; -fx-padding: 0 16 0 0; }
-.label.title { -fx-font-size: 20px; -fx-font-weight: bold; }
 
-.topbar {
+.header {
     -fx-background-color: -bg-side;
-    -fx-padding: 12 16 12 20;
-    -fx-spacing: 8;
-    -fx-alignment: center-left;
-}
-.details {
-    -fx-background-color: -bg-side;
-    -fx-padding: 20;
+    -fx-padding: 14 24 14 28;
     -fx-spacing: 10;
-    -fx-pref-width: 260;
-    -fx-max-width: 260;
-    -fx-alignment: top-center;
-}
-.detail-cover {
-    -fx-background-color: -surface;
-    -fx-background-radius: 10;
-    -fx-min-height: 300;
-    -fx-max-height: 300;
-    -fx-min-width: 200;
-    -fx-max-width: 200;
-}
-.detail-cover .initial { -fx-font-size: 48px; -fx-text-fill: -muted; }
-.taskbar {
-    -fx-padding: 8 20 8 20;
-    -fx-spacing: 12;
     -fx-alignment: center-left;
-    -fx-border-color: -line transparent transparent transparent;
+    -fx-border-color: transparent transparent -line transparent;
 }
+
+/* home: the cover of the chosen game, blurred, behind a scrim in the colour of the theme */
+.stage { -fx-background-color: radial-gradient(focus-angle 0deg, focus-distance 0%, center 30% 40%, radius 75%, -glow, -bg); }
+.backdrop .image-view { -fx-opacity: 0.55; }
+/* a hero is a sharp band that fades into the background of the theme, so no scrim over it */
+.stage.with-hero .backdrop .image-view { -fx-opacity: 0.85; }
+.stage.with-hero .scrim { -fx-background-color: transparent; }
+.stage.with-hero .showcase .label { -fx-effect: dropshadow(gaussian, -bg, 12, 0.6, 0, 0); }
+.scrim { -fx-background-color: linear-gradient(to right, -bg 0%, transparent 75%),
+                               linear-gradient(to top, -bg-side 18%, transparent 65%); }
+.showcase { -fx-alignment: bottom-left; -fx-spacing: 6; -fx-padding: 20 56 8 44; }
+.showcase-name { -fx-font-family: "Outfit SemiBold"; -fx-font-size: 52px; }
+.showcase-actions { -fx-spacing: 12; -fx-padding: 18 0 0 0; }
+.showcase-actions .button, .showcase-actions .menu-button { -fx-font-size: 15px; }
+.showcase-actions .button.primary { -fx-padding: 12 52 12 52; }
+.empty { -fx-font-size: 19px; -fx-text-fill: -muted; }
+.empty-state { -fx-alignment: center; -fx-spacing: 18; }
+.empty-actions { -fx-alignment: center; -fx-spacing: 12; }
+.button.add-tile {
+    -fx-min-width: 150; -fx-min-height: 225;
+    -fx-font-size: 56px;
+    -fx-text-fill: -muted;
+    -fx-border-color: -muted;
+    -fx-border-width: 2;
+    -fx-border-style: segments(8, 8) line-cap round;
+}
+.button.add-tile:hover, .button.add-tile:focused { -fx-border-color: -accent; -fx-text-fill: -accent; }
+
+/* the row of games */
+.shelf, .shelf > .viewport { -fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; }
+.shelf { -fx-min-height: 268; -fx-pref-height: 268; }
+.ledge { -fx-alignment: bottom-left; -fx-spacing: 16; -fx-padding: 0 44 20 44; }
+.card { -fx-background-color: transparent; -fx-padding: 0; -fx-cursor: hand; }
+.card .cover {
+    -fx-min-width: 144; -fx-max-width: 144;
+    -fx-min-height: 216; -fx-max-height: 216;
+}
+
+/* other screens */
+.screen { -fx-background-color: -bg; }
+.screen-title { -fx-font-family: "Outfit SemiBold"; -fx-font-size: 22px; }
+.screen-body { -fx-padding: 24 44 20 44; -fx-spacing: 14; }
+.address-row { -fx-alignment: center-left; -fx-spacing: 12; }
+.shared-list { -fx-background-color: transparent; -fx-padding: 0; }
+.shared-list .list-cell { -fx-background-color: -bg; -fx-padding: 0 0 8 0; }
+.row { -fx-background-color: -surface; -fx-background-radius: 8; -fx-padding: 12 16 12 16; -fx-alignment: center-left; }
+.row-name { -fx-font-family: "Outfit SemiBold"; -fx-font-size: 16px; }
+
+/* side menu */
+.shade { -fx-background-color: rgba(0, 0, 0, 0.55); }
+.drawer { -fx-background-color: -bg-side; -fx-max-width: 300; -fx-alignment: top-left; -fx-spacing: 4; -fx-padding: 20 0 20 0; }
+.button.menu-option {
+    -fx-alignment: center-left;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-font-size: 22px;
+    -fx-padding: 14 32 14 32;
+    -fx-text-fill: -muted;
+}
+.button.menu-option:hover, .button.menu-option:focused { -fx-background-color: -surface; -fx-text-fill: -text; }
+
+/* a game's own menu */
+.menu-button { -fx-background-color: transparent; -fx-border-color: -line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand; }
+.menu-button:hover, .menu-button:focused, .menu-button:showing { -fx-border-color: -accent; }
+.menu-button > .label { -fx-text-fill: -text; -fx-padding: 12 18 12 18; }
+/* the three dots already say there is a menu, so no arrow */
+.menu-button > .arrow-button { -fx-padding: 0; }
+.menu-button > .arrow-button > .arrow { -fx-padding: 0; -fx-shape: ""; }
+.context-menu { -fx-background-color: -surface; -fx-background-radius: 8; -fx-padding: 4; }
+.menu-item { -fx-padding: 8 20 8 14; -fx-background-radius: 6; }
+.menu-item > .label { -fx-text-fill: -text; }
+.menu-item:focused { -fx-background-color: -surface-hover; }
+
+/* a cover; without one, the grey picture with the name of the game on it */
+.cover { -fx-background-color: -surface; }
+.placeholder {
+    -fx-font-family: "Outfit SemiBold";
+    -fx-text-fill: #ffffff;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+.cover .placeholder { -fx-font-size: 14px; -fx-max-width: 130; -fx-translate-y: 64; }
+.card:focused .cover { -fx-effect: dropshadow(gaussian, -accent, 10, 0.5, 0, 0); }
+.card:selected .cover { -fx-effect: dropshadow(gaussian, -text, 14, 0.45, 0, 0); }
 
 .button {
-    -fx-background-color: -surface;
-    -fx-text-fill: -text;
+    -fx-background-color: transparent;
+    -fx-border-color: -line;
+    -fx-border-radius: 8;
     -fx-background-radius: 8;
+    -fx-text-fill: -text;
     -fx-padding: 7 16 7 16;
     -fx-cursor: hand;
 }
-.button:hover { -fx-background-color: -surface-hover; }
-.button:focused { -fx-border-color: -accent; -fx-border-radius: 8; }
-.button.primary { -fx-background-color: -accent; -fx-text-fill: -on-accent; }
-.button.primary:hover { -fx-background-color: derive(-accent, 12%); }
-.button.ghost { -fx-background-color: transparent; }
-.button.ghost:hover { -fx-background-color: -surface; }
+.button:hover, .button:focused { -fx-border-color: -accent; }
+.button.primary { -fx-background-color: -accent; -fx-border-color: -accent; -fx-text-fill: -on-accent; }
+/* the play button lights up: the fill goes away and the word shines in the accent colour */
+.button.primary:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text;
+    -fx-effect: dropshadow(gaussian, -accent, 10, 0, 0, 0);
+}
+.button.primary:focused { -fx-border-color: -text; }
+.button.quiet { -fx-border-color: transparent; -fx-text-fill: -muted; }
+.button.quiet:hover { -fx-text-fill: -text; }
+.button.quiet:focused { -fx-border-color: -accent; }
 
-.text-field {
+.text-field, .combo-box {
     -fx-background-color: -surface;
     -fx-background-radius: 8;
-    -fx-text-fill: -text;
-    -fx-prompt-text-fill: -muted;
-    -fx-padding: 7 10 7 10;
+    -fx-border-color: -line;
+    -fx-border-radius: 8;
 }
-.text-field:focused { -fx-border-color: -accent; -fx-border-radius: 8; }
+.text-field { -fx-text-fill: -text; -fx-prompt-text-fill: -muted; -fx-padding: 7 10 7 10; }
+.text-field:focused, .combo-box:focused { -fx-border-color: -accent; }
+.combo-box { -fx-min-width: 150; -fx-cursor: hand; }
+.combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text; -fx-padding: 6 8 6 10; }
+.combo-box > .arrow-button { -fx-background-color: transparent; }
+.combo-box > .arrow-button > .arrow { -fx-background-color: -muted; }
+.combo-box-popup .list-view {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -line;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+}
+.combo-box-popup .list-cell { -fx-background-color: transparent; -fx-background-radius: 6; -fx-text-fill: -text; -fx-padding: 7 10 7 10; }
+.combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected { -fx-background-color: -surface-hover; }
 
-.scroll-pane { -fx-background-color: transparent; -fx-background: -bg; -fx-padding: 0; }
-.scroll-pane > .viewport { -fx-background-color: -bg; }
-.scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 10; }
-.scroll-bar .thumb { -fx-background-color: -surface-hover; -fx-background-radius: 5; }
+.scroll-bar:horizontal { -fx-background-color: transparent; -fx-pref-height: 8; }
+.scroll-bar .thumb { -fx-background-color: -surface-hover; -fx-background-radius: 4; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; }
 
-.grid { -fx-padding: 16 16 16 18; -fx-hgap: 10; -fx-vgap: 14; }
-
-/* one game: a cover and its name */
-.card { -fx-background-color: transparent; -fx-padding: 6; -fx-cursor: hand; -fx-text-fill: -text; -fx-graphic-text-gap: 8; }
-.card .cover {
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-background-color: -surface;
-    -fx-border-color: transparent;
-    -fx-border-width: 2;
-    -fx-min-width: 164; -fx-pref-width: 164; -fx-max-width: 164;
-    -fx-min-height: 244; -fx-pref-height: 244; -fx-max-height: 244;
+.taskbar {
+    -fx-background-color: -bg-side;
+    -fx-padding: 10 28 10 28;
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+    -fx-border-color: -line transparent transparent transparent;
 }
-.card:hover .cover { -fx-border-color: -muted; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 18, 0, 0, 6); }
-.card:focused .cover, .card:selected .cover { -fx-border-color: -accent; }
-.card .initial { -fx-font-size: 36px; -fx-text-fill: -muted; }
+.progress-bar { -fx-pref-height: 6; }
+.progress-bar > .track { -fx-background-color: -line; -fx-background-radius: 0; }
+.progress-bar > .bar { -fx-background-color: -accent; -fx-background-radius: 0; -fx-background-insets: 0; -fx-padding: 2; }
 
-.progress-bar { -fx-pref-height: 8; }
-.progress-bar > .track { -fx-background-color: -line; -fx-background-radius: 4; }
-.progress-bar > .bar { -fx-background-color: -accent; -fx-background-radius: 4; -fx-background-insets: 0; -fx-padding: 3; }
-
-.dialog-pane { -fx-background-color: -bg; }
-.dialog-pane > .header-panel { -fx-background-color: -bg; }
-.combo-box { -fx-background-color: -surface; -fx-background-radius: 8; }
+.dialog-pane, .dialog-pane > .header-panel { -fx-background-color: -bg; }
 .check-box { -fx-text-fill: -text; }
 
-.combo-box .list-cell { -fx-text-fill: -text; }
-.combo-box-popup .list-view { -fx-background-color: -surface; }
-.combo-box-popup .list-cell { -fx-background-color: -surface; -fx-text-fill: -text; }
-.combo-box-popup .list-cell:hover { -fx-background-color: -surface-hover; }
+/* text shines under the mouse */
+.button:hover .text { -fx-effect: dropshadow(gaussian, -accent, 4, 0.1, 0, 0); }
+
+/* icons take the colour of the text beside them */
+.icon { -fx-fill: transparent; -fx-stroke: -text; -fx-stroke-width: 1.6; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.button.quiet .icon, .menu-option .icon { -fx-stroke: -muted; }
+.button.quiet:hover .icon, .menu-option:hover .icon, .menu-option:focused .icon { -fx-stroke: -text; }
+.button.primary .icon { -fx-stroke: -on-accent; }
+.button.primary:hover .icon { -fx-stroke: -text; }
+.button, .menu-button { -fx-graphic-text-gap: 8; }
+.button.menu-option { -fx-graphic-text-gap: 14; -fx-padding: 14 24 14 26; }
+.button.icon-button { -fx-border-color: transparent; -fx-padding: 9 10 9 10; }
+.button.icon-button .icon { -fx-stroke-width: 2; }
+.button.icon-button:hover { -fx-background-color: -surface; }
+.button.icon-button:focused { -fx-border-color: -accent; }
+.menu-option .icon { -fx-scale-x: 1.25; -fx-scale-y: 1.25; }
+
+/* the logo, in the title bar */
+.logo-lines { -fx-fill: transparent; -fx-stroke: -accent; -fx-stroke-width: 13; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.logo-light { -fx-fill: -accent; }
+
+/* our own title bar; the thin border separates the window from what is behind it */
+.window { -fx-border-color: -line; -fx-border-width: 1 1 0 1; }
+.window.maximised { -fx-border-width: 0; }
+.percent { -fx-min-width: 44; -fx-alignment: center-right; }
+/* the preferred height too: a dialog ignores the minimum of its header */
+.window-bar { -fx-background-color: -bg-side; -fx-alignment: center-left; -fx-spacing: 9; -fx-padding: 0 0 0 14; -fx-min-height: 40; -fx-pref-height: 40; }
+.window-bar.main > .window-title { -fx-font-family: "Outfit SemiBold"; -fx-font-size: 15px; -fx-text-fill: -text; }
+.window-title { -fx-text-fill: -muted; }
+.button.window-button {
+    -fx-min-width: 46; -fx-min-height: 40;
+    -fx-padding: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+}
+.button.window-button .icon { -fx-stroke: -muted; -fx-stroke-width: 1.3; }
+.button.window-button:hover { -fx-background-color: -surface-hover; }
+.button.window-button:hover .icon { -fx-stroke: -text; }
+.button.window-button.close:hover { -fx-background-color: #c42b1c; }
+.button.window-button.close:hover .icon { -fx-stroke: #ffffff; }
+.window-bar .button.window-button > .icon { -fx-effect: null; }
+.dialog-pane { -fx-border-color: -line; -fx-border-width: 1; }
+.dialog-pane > .window-bar { -fx-background-color: -bg-side; }

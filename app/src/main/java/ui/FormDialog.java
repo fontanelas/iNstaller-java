@@ -1,5 +1,9 @@
 package ui;
 
+import ui.utils.AppInfo;
+import ui.utils.WindowFrame;
+import ui.manager.PreferencesManager;
+import ui.utils.Animations;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -21,16 +25,17 @@ class FormDialog {
     private final GridPane form = new GridPane();
     private final Window owner;
     private int row;
+    private boolean animated;
 
     FormDialog(Window owner, String title) {
         this.owner = owner;
         form.setHgap(10);
         form.setVgap(10);
         dialog.initOwner(owner);
-        dialog.setTitle(title);
+        WindowFrame.decorate(dialog, title);
         dialog.getDialogPane().setContent(form);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        Theme.saved().applyTo(dialog.getDialogPane().getStylesheets());
+        PreferencesManager.applyTheme(dialog.getDialogPane().getStylesheets());
     }
 
     TextField addText(String label, String value) {
@@ -64,14 +69,18 @@ class FormDialog {
 
     /** Shows the form; true if OK was chosen. */
     boolean confirm() {
+        if (!animated) {
+            animated = true;
+            Animations.animateButtons(dialog.getDialogPane());
+        }
         return dialog.showAndWait().filter(ButtonType.OK::equals).isPresent();
     }
 
     void warn(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING, message);
         alert.initOwner(owner);
-        alert.setHeaderText(null);
-        Theme.saved().applyTo(alert.getDialogPane().getStylesheets());
+        WindowFrame.decorate(alert, AppInfo.NAME);
+        PreferencesManager.applyTheme(alert.getDialogPane().getStylesheets());
         alert.showAndWait();
     }
 

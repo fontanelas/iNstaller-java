@@ -3,7 +3,8 @@ plugins {
 }
 
 group = "org.example"
-version = "1.0-SNAPSHOT"
+// the only place where the version of the application is written
+version = "0.1.0"
 
 repositories {
     mavenCentral()
@@ -23,6 +24,15 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// gives the program its own version at run time
+tasks.processResources {
+    val appVersion = project.version.toString()
+    inputs.property("version", appVersion)
+    filesMatching("version.properties") {
+        expand("version" to appVersion)
+    }
 }
 
 application {

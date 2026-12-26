@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ui.SharingUI" styleClass="screen">
+    <HBox styleClass="header">
+        <Button fx:id="menuButton" styleClass="icon-button" accessibleText="Menu"/>
+        <Label text="Sharing" styleClass="screen-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="shareButton" text="Share a pack" styleClass="primary"/>
+    </HBox>
+    <VBox styleClass="screen-body" VBox.vgrow="ALWAYS">
+        <HBox styleClass="address-row">
+            <Label text="Address your friends use"/>
+            <TextField fx:id="address" prefWidth="220"/>
+        </HBox>
+        <Label styleClass="muted" wrapText="true"
+               text="This is your local network address. For friends elsewhere, type your public address and forward ports 6969 and 6881 on the router. Sharing stops when you close the program."/>
+        <ListView fx:id="list" styleClass="shared-list" VBox.vgrow="ALWAYS"/>
+        <Label fx:id="status" styleClass="muted"/>
+    </VBox>
+</VBox>

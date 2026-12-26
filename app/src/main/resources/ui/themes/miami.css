@@ -1,0 +1,83 @@
+/* Miami: a sunset behind the whole window, plum panels, hairlines, hot pink accent.
+   images/background-miami.jpg is already blended with plum, so light text stays readable on it. */
+.root {
+    -bg: #2a1636;
+    -bg-side: #2a1636;
+    -surface: #3a2249;
+    -surface-hover: #4d3160;
+    -glow: #4d3160;
+    -line: rgba(255, 255, 255, 0.15);
+    -strong-line: rgba(255, 255, 255, 0.32);
+    -text: #f8eef5;
+    -muted: #d3b6cd;
+    -accent: #ff7ab6;
+    -on-accent: #2a1230;
+    /* what is chosen: a pale pink bar that fades to the right, with plum text on it */
+    -selection: linear-gradient(to right, #ecdfe9, rgba(236, 223, 233, 0.76));
+}
+
+/* the picture belongs to the window, so every screen lets it through */
+.window {
+    -fx-background-color: -bg;
+    -fx-background-image: url("images/background-miami.jpg");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center bottom;
+    -fx-background-size: cover;
+}
+.stage, .screen, .scrim, .header, .shared-list .list-cell { -fx-background-color: transparent; }
+/* the blurred cover would hide it */
+.backdrop .image-view { -fx-opacity: 0; }
+
+/* solid bars and panels, so that menus stay easy to read */
+.window-bar, .taskbar, .drawer { -fx-background-color: -bg; }
+.dialog-pane > .window-bar {
+    -fx-border-color: transparent transparent linear-gradient(to right, rgba(255, 122, 182, 0.75), rgba(255, 122, 182, 0)) transparent;
+    -fx-border-width: 0 0 2 0;
+}
+.row { -fx-background-color: rgba(42, 22, 54, 0.85); -fx-background-radius: 2; }
+
+/* square corners */
+.button, .menu-button, .text-field, .combo-box, .context-menu, .menu-item,
+.combo-box-popup .list-view, .combo-box-popup .list-cell {
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+}
+.button, .menu-button { -fx-border-color: -strong-line; }
+.button:hover, .button:focused, .menu-button:hover, .menu-button:showing { -fx-background-color: rgba(255, 255, 255, 0.08); }
+.button.quiet, .button.icon-button, .button.window-button { -fx-border-color: transparent; }
+.button.add-tile { -fx-border-color: -muted; }
+
+.button.primary { -fx-background-color: -text; -fx-border-color: transparent; }
+.button.primary:hover {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: -on-accent;
+    -fx-effect: dropshadow(gaussian, -accent, 14, 0.2, 0, 0);
+}
+.button.primary:hover .icon { -fx-stroke: -on-accent; }
+.button.primary:hover .text { -fx-effect: null; }
+.button.primary:focused { -fx-border-color: -accent; }
+
+.text-field, .combo-box { -fx-background-color: rgba(255, 255, 255, 0.06); -fx-border-color: -strong-line; }
+.text-field:focused, .combo-box:focused { -fx-border-color: -text; }
+
+.button.menu-option:hover, .button.menu-option:focused { -fx-background-color: -selection; -fx-text-fill: -on-accent; }
+.button.menu-option:hover .icon, .button.menu-option:focused .icon { -fx-stroke: -on-accent; }
+.button.menu-option:hover .text { -fx-effect: null; }
+.menu-item:focused, .combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -selection;
+}
+.menu-item:focused > .label, .combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected {
+    -fx-text-fill: -on-accent;
+}
+.context-menu, .combo-box-popup .list-view {
+    -fx-background-color: -bg;
+    -fx-border-color: rgba(255, 255, 255, 0.18);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 14, 0, 0, 4);
+}
+
+.scroll-bar .thumb { -fx-background-color: rgba(255, 255, 255, 0.22); }
+.card:selected .cover { -fx-effect: dropshadow(gaussian, -accent, 18, 0.45, 0, 0); }
+/* the OK of a dialog is the main button */
+.dialog-pane .button:default { -fx-background-color: -text; -fx-border-color: transparent; -fx-text-fill: -on-accent; }
+.dialog-pane .button:default:hover { -fx-background-color: #ffffff; }
+.dialog-pane .button:default:hover .text { -fx-effect: null; }
