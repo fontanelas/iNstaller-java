@@ -117,6 +117,7 @@ public class TorrentPackDownloader implements PackDownloader {
                 if (status.errorCode().isError()) {
                     throw new IOException("Download error: " + status.errorCode().getMessage());
                 }
+                progress.network(status.numPeers(), status.downloadPayloadRate());
                 // the total is 0 until a magnet has received its metadata
                 if (status.totalWanted() > 0) {
                     progress.update(status.totalWantedDone(), status.totalWanted());

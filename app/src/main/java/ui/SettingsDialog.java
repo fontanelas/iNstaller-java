@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import ui.manager.PreferencesManager;
 import ui.utils.Theme;
 import ui.utils.Animations;
@@ -26,36 +27,40 @@ public final class SettingsDialog {
      * here, so the caller only has to deal with the drives.
      */
     public static Optional<Settings> show(Window owner, Settings current) {
-        FormDialog form = new FormDialog(owner, "Settings");
+        FormDialog form = new FormDialog(owner, I18n.t("menu.settings"));
         ComboBox<Path> install = drives(current.installDrive());
         ComboBox<Path> downloads = drives(current.downloadDrive());
-        form.add("Install games on", install);
-        form.add("Download packs to", downloads);
+        form.add(I18n.t("settings.installOn"), install);
+        form.add(I18n.t("settings.downloadTo"), downloads);
         ComboBox<Theme> theme = new ComboBox<>();
         theme.getItems().setAll(Theme.values());
         theme.setValue(PreferencesManager.theme());
-        form.add("Theme", theme);
+        form.add(I18n.t("settings.theme"), theme);
         // hidden like a password, so it does not show up in screenshots
         PasswordField key = new PasswordField();
-        key.setPromptText("Needed to download covers");
+        key.setPromptText(I18n.t("settings.keyHint"));
         key.setPrefColumnCount(24);
-        form.add("SteamGridDB key", key);
+        form.add(I18n.t("settings.key"), key);
         Path keyFile = CoverService.defaultKeyFile();
         String savedKey = "";
         try {
             savedKey = CoverService.readKey(keyFile);
         } catch (IOException e) {
-            form.warn("Could not read the SteamGridDB key: " + e.getMessage());
+            form.warn(I18n.t("settings.keyReadFailed", e.getMessage()));
         }
         key.setText(savedKey);
-        CheckBox background = new CheckBox("Keep working in the background when closed");
+        CheckBox background = new CheckBox(I18n.t("settings.background"));
         background.setSelected(PreferencesManager.keepInBackground());
         form.addFullRow(background);
+        CheckBox sounds = new CheckBox(I18n.t("settings.sounds"));
+        sounds.setSelected(PreferencesManager.sounds());
+        form.addFullRow(sounds);
 
         if (!form.confirm()) {
             return Optional.empty();
         }
         PreferencesManager.setKeepInBackground(background.isSelected());
+        PreferencesManager.setSounds(sounds.isSelected());
         PreferencesManager.setTheme(theme.getValue());
         PreferencesManager.applyTheme(owner.getScene().getStylesheets());
         Animations.fadeIn(owner.getScene().getRoot(), 0);
@@ -63,7 +68,7 @@ public final class SettingsDialog {
             try {
                 CoverService.saveKey(keyFile, key.getText());
             } catch (IOException e) {
-                form.warn("Could not save the SteamGridDB key: " + e.getMessage());
+                form.warn(I18n.t("settings.keySaveFailed", e.getMessage()));
             }
         }
         return Optional.of(new Settings(install.getValue(), downloads.getValue()));

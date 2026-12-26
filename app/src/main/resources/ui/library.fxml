@@ -59,6 +59,7 @@
             <Label fx:id="status" styleClass="muted"/>
             <ProgressBar fx:id="progress" maxWidth="Infinity" HBox.hgrow="ALWAYS" visible="false"/>
             <Label fx:id="percent" styleClass="percent" visible="false" managed="false"/>
+            <Label fx:id="torrent" styleClass="muted, torrent-status" visible="false" managed="false"/>
         </HBox>
     </VBox>
 </StackPane>

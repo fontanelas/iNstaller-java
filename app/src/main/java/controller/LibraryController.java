@@ -1,5 +1,6 @@
 package controller;
 
+import ui.utils.I18n;
 import domain.InstalledGame;
 import domain.Library;
 import services.CoverService;
@@ -38,7 +39,7 @@ public class LibraryController {
             Tasks.inBackground("covers", () -> showCovers(games));
         } catch (IOException | RuntimeException e) {
             // not a dialog: this also runs before the window exists
-            view.showNotice("Could not read the library: " + Tasks.describe(e));
+            view.showNotice(I18n.t("library.readFailed", Tasks.describe(e)));
         }
     }
 
@@ -53,7 +54,7 @@ public class LibraryController {
                         .ifPresent(file -> view.showHero(game.name(), file));
             }
         } catch (IOException | RuntimeException e) {
-            view.showNotice("Could not get the covers: " + Tasks.describe(e));
+            view.showNotice(I18n.t("library.coversFailed", Tasks.describe(e)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -64,7 +65,7 @@ public class LibraryController {
             try {
                 Path executable = game.executable();
                 if (!Files.isRegularFile(executable)) {
-                    throw new IOException("The game executable is missing: " + executable);
+                    throw new IOException(I18n.t("play.missing", executable));
                 }
                 List<String> command = new ArrayList<>();
                 command.add(executable.toString());
@@ -78,9 +79,9 @@ public class LibraryController {
                         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                         .redirectError(ProcessBuilder.Redirect.DISCARD)
                         .start();
-                view.showNotice("Started " + game.name() + ".");
+                view.showNotice(I18n.t("play.started", game.name()));
             } catch (IOException | RuntimeException e) {
-                view.showError("Could not start " + game.name() + ": " + Tasks.describe(e));
+                view.showError(I18n.t("play.failed", game.name(), Tasks.describe(e)));
             }
         });
     }
@@ -96,9 +97,9 @@ public class LibraryController {
                         view.forgetCover(game.name());
                         showLibrary();
                         view.selectGame(edited.name());
-                        view.showNotice(edited.name() + " was saved.");
+                        view.showNotice(I18n.t("edit.saved", edited.name()));
                     } catch (IOException | RuntimeException e) {
-                        view.showError("Could not save " + game.name() + ": " + Tasks.describe(e));
+                        view.showError(I18n.t("edit.failed", game.name(), Tasks.describe(e)));
                     }
                 }));
     }
@@ -108,22 +109,20 @@ public class LibraryController {
             Path folder = game.folder().toAbsolutePath().normalize();
             // the folder comes from a file on disk, and everything in it is deleted
             if (folder.getParent() == null || !folder.getParent().endsWith(Path.of("iNstaller", "games"))) {
-                view.showError("Refusing to delete a folder that is not inside iNstaller\\games:\n" + folder);
+                view.showError(I18n.t("uninstall.refused") + "\n" + folder);
                 return;
             }
-            if (!view.confirm("Uninstall " + game.name() + "?\n\nThis deletes " + folder
-                    + " and everything in it, saves included if the game keeps them there.")) {
+            if (!view.confirm(I18n.t("uninstall.confirm", game.name(), folder))) {
                 return;
             }
-            view.showBusy("Uninstalling " + game.name() + "...");
+            view.showBusy(I18n.t("uninstall.busy", game.name()));
             Tasks.inBackground("uninstall", () -> {
                 try {
                     uninstallService.uninstall(game);
-                    view.showReady(game.name() + " was uninstalled.");
+                    view.showReady(I18n.t("uninstall.done", game.name()));
                 } catch (IOException | RuntimeException e) {
-                    view.showReady("Uninstall failed.");
-                    view.showError("Could not uninstall " + game.name() + ": " + Tasks.describe(e)
-                            + "\nClose the game and try again.");
+                    view.showReady(I18n.t("uninstall.failed"));
+                    view.showError(I18n.t("uninstall.error", game.name(), Tasks.describe(e)));
                 }
                 showLibrary();
             });

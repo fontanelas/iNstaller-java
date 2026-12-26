@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
@@ -20,21 +21,21 @@ public final class CreatePackDialog {
 
     /** Empty if the user cancels. */
     public static Optional<Request> show(Window owner) {
-        FormDialog form = new FormDialog(owner, "Create pack");
-        TextField name = form.addText("Name", "");
-        TextField gameDir = form.addFolder("Game folder");
-        TextField exe = form.addFile("Executable");
-        TextField version = form.addText("Game version", "");
-        version.setPromptText("Optional");
-        TextField args = form.addText("Arguments", "");
-        TextField steamId = form.addText("Steam ID", "");
-        steamId.setPromptText("Optional: finds the right cover");
-        TextField outDir = form.addFolder("Save pack in");
+        FormDialog form = new FormDialog(owner, I18n.t("library.create"));
+        TextField name = form.addText(I18n.t("form.name"), "");
+        TextField gameDir = form.addFolder(I18n.t("form.gameFolder"));
+        TextField exe = form.addFile(I18n.t("form.executable"));
+        TextField version = form.addText(I18n.t("form.version"), "");
+        version.setPromptText(I18n.t("form.optional"));
+        TextField args = form.addText(I18n.t("form.args"), "");
+        TextField steamId = form.addText(I18n.t("form.steamId"), "");
+        steamId.setPromptText(I18n.t("form.steamHint"));
+        TextField outDir = form.addFolder(I18n.t("form.saveIn"));
 
         while (form.confirm()) {
             if (name.getText().isBlank() || gameDir.getText().isBlank()
                     || exe.getText().isBlank() || outDir.getText().isBlank()) {
-                form.warn("Fill in the name, both folders and the executable.");
+                form.warn(I18n.t("form.needFields"));
                 continue;
             }
             int id = 0;
@@ -42,7 +43,7 @@ public final class CreatePackDialog {
             if (!typed.isEmpty()) {
                 // at most nine digits, so that it always fits in an int
                 if (!typed.matches("\\d{1,9}")) {
-                    form.warn("The Steam ID is a number, such as 367520. Leave it empty if you do not know it.");
+                    form.warn(I18n.t("form.badSteamId"));
                     continue;
                 }
                 id = Integer.parseInt(typed);

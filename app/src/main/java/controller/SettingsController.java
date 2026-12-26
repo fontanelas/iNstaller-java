@@ -1,5 +1,6 @@
 package controller;
 
+import ui.utils.I18n;
 import domain.Settings;
 import store.Store;
 import ui.LibraryUI;
@@ -27,7 +28,7 @@ public class SettingsController {
                 store.save(changed.get());
             }
         } catch (IOException e) {
-            view.showError("Could not access the settings: " + e.getMessage());
+            view.showError(I18n.t("settings.failed", e.getMessage()));
         }
     }
 }

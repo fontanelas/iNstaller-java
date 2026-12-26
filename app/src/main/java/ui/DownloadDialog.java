@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
 
@@ -13,14 +14,14 @@ public final class DownloadDialog {
 
     /** A magnet link or the path of a .torrent file; empty if the user cancels. */
     public static Optional<String> show(Window owner) {
-        FormDialog form = new FormDialog(owner, "Download");
-        TextField source = form.addFile("Magnet or .torrent");
+        FormDialog form = new FormDialog(owner, I18n.t("library.download"));
+        TextField source = form.addFile(I18n.t("download.source"));
 
         while (form.confirm()) {
             if (!source.getText().isBlank()) {
                 return Optional.of(source.getText().trim());
             }
-            form.warn("Paste a magnet link or choose a file.");
+            form.warn(I18n.t("download.needSource"));
         }
         return Optional.empty();
     }

@@ -13,7 +13,7 @@ repositories {
 dependencies {
     implementation("tools.jackson.core:jackson-databind:3.3.1")
     // JavaFX ships the Windows binaries under the "win" classifier
-    listOf("base", "graphics", "controls", "fxml").forEach {
+    listOf("base", "graphics", "controls", "fxml", "media").forEach {
         implementation("org.openjfx:javafx-$it:21.0.5:win")
     }
     implementation("com.github.luben:zstd-jni:1.6.0-3")

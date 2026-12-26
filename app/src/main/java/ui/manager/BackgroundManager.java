@@ -1,5 +1,6 @@
 package ui.manager;
 
+import ui.utils.I18n;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 import ui.LibraryUI;
@@ -49,8 +50,7 @@ public final class BackgroundManager {
     /** "Exit": ends the program, after asking if that would stop something. */
     public void exit() {
         Optional<String> running = work.get();
-        if (running.isEmpty() || view.confirm(running.get()
-                + "\n\nClosing now stops it. Close anyway?")) {
+        if (running.isEmpty() || view.confirm(I18n.t("background.confirm", running.get()))) {
             dispose();
             Platform.exit();
         }
@@ -90,9 +90,9 @@ public final class BackgroundManager {
             tray.setImageAutoSize(true);
             // the events of the icon arrive outside the interface thread
             tray.addActionListener(e -> Platform.runLater(this::show));
-            MenuItem open = new MenuItem("Open");
+            MenuItem open = new MenuItem(I18n.t("background.open"));
             open.addActionListener(e -> Platform.runLater(this::show));
-            MenuItem exit = new MenuItem("Exit");
+            MenuItem exit = new MenuItem(I18n.t("menu.exit"));
             exit.addActionListener(e -> Platform.runLater(() -> {
                 show();
                 exit();
@@ -107,7 +107,7 @@ public final class BackgroundManager {
             return false;
         }
         stage.hide();
-        notifyIfHidden("Still working in the background.");
+        notifyIfHidden(I18n.t("background.working"));
         return true;
     }
 }

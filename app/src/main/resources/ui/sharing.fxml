@@ -11,17 +11,16 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ui.SharingUI" styleClass="screen">
     <HBox styleClass="header">
         <Button fx:id="menuButton" styleClass="icon-button" accessibleText="Menu"/>
-        <Label text="Sharing" styleClass="screen-title"/>
+        <Label fx:id="title" styleClass="screen-title"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="shareButton" text="Share a pack" styleClass="primary"/>
     </HBox>
     <VBox styleClass="screen-body" VBox.vgrow="ALWAYS">
         <HBox styleClass="address-row">
-            <Label text="Address your friends use"/>
+            <Label fx:id="addressLabel"/>
             <TextField fx:id="address" prefWidth="220"/>
         </HBox>
-        <Label styleClass="muted" wrapText="true"
-               text="This is your local network address. For friends elsewhere, type your public address and forward ports 6969 and 6881 on the router. Sharing stops when you close the program."/>
+        <Label fx:id="note" styleClass="muted" wrapText="true"/>
         <ListView fx:id="list" styleClass="shared-list" VBox.vgrow="ALWAYS"/>
         <Label fx:id="status" styleClass="muted"/>
     </VBox>

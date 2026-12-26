@@ -1,5 +1,6 @@
 package controller;
 
+import ui.utils.I18n;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -50,15 +51,15 @@ public class SharingController implements AutoCloseable {
     }
 
     private void share(Path pack) {
-        view.showStatus("Preparing " + pack.getFileName() + "...");
+        view.showStatus(I18n.t("sharing.preparing", pack.getFileName()));
         String address = view.address();
         new Thread(() -> {
             try {
                 startSeeder(address).share(pack);
-                view.showStatus("Sharing. Send the .torrent file to your friends.");
+                view.showStatus(I18n.t("sharing.ready"));
                 showShared();
             } catch (IOException e) {
-                view.showStatus("Could not share: " + e.getMessage());
+                view.showStatus(I18n.t("sharing.failed", e.getMessage()));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -68,7 +69,7 @@ public class SharingController implements AutoCloseable {
     private void stop(String id) {
         seeder.stop(id);
         showShared();
-        view.showStatus("Stopped sharing.");
+        view.showStatus(I18n.t("sharing.stopped"));
     }
 
     private void showShared() {

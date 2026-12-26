@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import controller.CreatePackController;
 import controller.InstallController;
 import controller.LibraryController;
@@ -18,6 +19,7 @@ import services.UninstallService;
 import store.JsonStore;
 import store.SettingsStore;
 import store.Store;
+import ui.manager.AudioManager;
 import ui.manager.BackgroundManager;
 import ui.manager.PreferencesManager;
 import ui.menu.MainMenuUI;
@@ -39,6 +41,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        AudioManager.preload();
         FXMLLoader loader = new FXMLLoader(App.class.getResource("/ui/menu/main-menu.fxml"));
         Parent root = loader.load();
         MainMenuUI menu = loader.getController();
@@ -65,7 +68,7 @@ public class App extends Application {
     private void keepWorkingWhenClosed(Stage stage, MainMenuUI menu) {
         libraryView = menu.library();
         background = new BackgroundManager(stage, libraryView, () -> libraryView.busyWith()
-                .or(() -> sharing.isSharing() ? Optional.of("Packs are being shared.") : Optional.empty()));
+                .or(() -> sharing.isSharing() ? Optional.of(I18n.t("background.sharing")) : Optional.empty()));
         stage.setOnCloseRequest(e -> {
             e.consume(); // the manager decides
             background.close();

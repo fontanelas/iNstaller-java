@@ -84,7 +84,11 @@
 
 /* side menu */
 .shade { -fx-background-color: rgba(0, 0, 0, 0.55); }
-.drawer { -fx-background-color: -bg-side; -fx-max-width: 300; -fx-alignment: top-left; -fx-spacing: 4; -fx-padding: 20 0 20 0; }
+.drawer { -fx-background-color: -bg-side; -fx-max-width: 300; -fx-alignment: top-left; -fx-spacing: 4; -fx-padding: 14 0 20 0; }
+/* in the same place as the button of the top bar */
+.button.drawer-toggle { -fx-translate-x: 28; }
+.language-box { -fx-spacing: 6; -fx-padding: 0 24 4 26; }
+.percent, .torrent-status { -fx-font-size: 12px; }
 .button.menu-option {
     -fx-alignment: center-left;
     -fx-background-radius: 0;

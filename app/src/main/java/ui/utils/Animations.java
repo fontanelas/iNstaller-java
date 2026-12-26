@@ -12,6 +12,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ToggleButton;
 import javafx.util.Duration;
+import ui.manager.AudioManager;
 
 /** The small animations of the interface. They all answer something that happened. */
 public final class Animations {
@@ -68,7 +69,12 @@ public final class Animations {
             grow.setToY(selected ? 1.07 : hover ? 1.04 : 1);
             grow.playFromStart();
         };
-        card.hoverProperty().addListener((property, before, after) -> settle.run());
+        card.hoverProperty().addListener((property, before, after) -> {
+            settle.run();
+            if (after) {
+                AudioManager.play(Sound.HOVER);
+            }
+        });
         card.selectedProperty().addListener((property, before, after) -> settle.run());
         // the first game is selected before it is on screen, so it is pulled up once it gets there
         card.sceneProperty().addListener((property, before, scene) -> {
@@ -95,8 +101,18 @@ public final class Animations {
             scale.setToY(size);
             scale.playFromStart();
         };
-        button.hoverProperty().addListener((property, before, after) -> settle.run());
-        button.pressedProperty().addListener((property, before, after) -> settle.run());
+        button.hoverProperty().addListener((property, before, after) -> {
+            settle.run();
+            if (after && !button.isDisabled()) {
+                AudioManager.play(Sound.HOVER);
+            }
+        });
+        button.pressedProperty().addListener((property, before, after) -> {
+            settle.run();
+            if (after) {
+                AudioManager.play(Sound.SELECT);
+            }
+        });
     }
 
     /** Moves the progress bar smoothly instead of jumping. */

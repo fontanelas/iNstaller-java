@@ -1,8 +1,12 @@
 package ui;
 
+import javafx.scene.control.DialogPane;
+import ui.utils.I18n;
 import ui.utils.AppInfo;
 import ui.utils.WindowFrame;
+import ui.manager.AudioManager;
 import ui.manager.PreferencesManager;
+import ui.utils.Sound;
 import ui.utils.Animations;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -36,6 +40,17 @@ class FormDialog {
         dialog.getDialogPane().setContent(form);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         PreferencesManager.applyTheme(dialog.getDialogPane().getStylesheets());
+        translateButtons(dialog.getDialogPane());
+    }
+
+    // OK and Cancel would otherwise follow the system, not the chosen language
+    static void translateButtons(DialogPane pane) {
+        if (pane.lookupButton(ButtonType.OK) instanceof Button ok) {
+            ok.setText(I18n.t("ok"));
+        }
+        if (pane.lookupButton(ButtonType.CANCEL) instanceof Button cancel) {
+            cancel.setText(I18n.t("cancel"));
+        }
     }
 
     TextField addText(String label, String value) {
@@ -79,8 +94,10 @@ class FormDialog {
     void warn(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING, message);
         alert.initOwner(owner);
+        translateButtons(alert.getDialogPane());
         WindowFrame.decorate(alert, AppInfo.NAME);
         PreferencesManager.applyTheme(alert.getDialogPane().getStylesheets());
+        AudioManager.play(Sound.WARNING);
         alert.showAndWait();
     }
 
@@ -94,7 +111,7 @@ class FormDialog {
     }
 
     private Button browse(TextField field, boolean folder) {
-        Button button = new Button("Browse...");
+        Button button = new Button(I18n.t("browse"));
         button.setOnAction(e -> {
             File chosen = folder
                     ? new DirectoryChooser().showDialog(owner)

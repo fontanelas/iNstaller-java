@@ -1,5 +1,11 @@
 package ui.menu;
 
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.util.StringConverter;
+import ui.manager.PreferencesManager;
+import ui.utils.I18n;
+import ui.utils.Language;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -30,10 +36,13 @@ public class MainMenuUI {
     @FXML private SharingUI sharingController;
     @FXML private Region shade;
     @FXML private VBox drawer;
+    @FXML private Button closeOption;
     @FXML private Button libraryOption;
     @FXML private Button sharingOption;
     @FXML private Button settingsOption;
     @FXML private Button exitOption;
+    @FXML private Label languageLabel;
+    @FXML private ComboBox<Language> language;
 
     private SceneManager screens;
 
@@ -42,12 +51,22 @@ public class MainMenuUI {
         screens = new SceneManager(library, sharing);
         libraryController.onMenu(this::open);
         sharingController.onMenu(this::open);
+        closeOption.setGraphic(Icons.of(Icons.MENU));
+        closeOption.setOnAction(e -> close());
+        Animations.animateButton(closeOption);
         libraryOption.setOnAction(e -> go(library));
         sharingOption.setOnAction(e -> go(sharing));
         libraryOption.setGraphic(column(Icons.of(Icons.LIBRARY)));
         sharingOption.setGraphic(column(Icons.of(Icons.SHARE)));
         settingsOption.setGraphic(column(Icons.of(Icons.SETTINGS)));
         exitOption.setGraphic(column(Icons.of(Icons.EXIT)));
+        libraryOption.textProperty().bind(I18n.bind("menu.library"));
+        sharingOption.textProperty().bind(I18n.bind("menu.sharing"));
+        settingsOption.textProperty().bind(I18n.bind("menu.settings"));
+        exitOption.textProperty().bind(I18n.bind("menu.exit"));
+        closeOption.accessibleTextProperty().bind(I18n.bind("menu"));
+        languageLabel.textProperty().bind(I18n.bind("language"));
+        chooseLanguage();
         shade.setOnMouseClicked(e -> close());
         List.of(libraryOption, sharingOption, settingsOption, exitOption)
                 .forEach(Animations::animateButton);
@@ -69,6 +88,33 @@ public class MainMenuUI {
         StackPane column = new StackPane(picture);
         column.getStyleClass().add("menu-column");
         return column;
+    }
+
+    private void chooseLanguage() {
+        language.getItems().setAll(Language.values());
+        language.setValue(PreferencesManager.language());
+        language.setConverter(names());
+        language.valueProperty().addListener((property, before, after) -> {
+            if (after != null && after != before) {
+                I18n.use(after);
+                // a new converter redraws the names, "System default" included
+                language.setConverter(names());
+            }
+        });
+    }
+
+    private static StringConverter<Language> names() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(Language value) {
+                return value == null ? "" : value.label();
+            }
+
+            @Override
+            public Language fromString(String text) {
+                return null; // the box cannot be typed in
+            }
+        };
     }
 
     public LibraryUI library() {

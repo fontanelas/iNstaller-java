@@ -40,6 +40,24 @@ final class Tasks {
                 : String.format(Locale.ROOT, "%.0f MB", Math.max(1, megabytes));
     }
 
+    /** A transfer speed, for example 2.4 MB/s. */
+    static String speed(long bytesPerSecond) {
+        return bytesPerSecond >= 1024 * 1024
+                ? String.format(Locale.ROOT, "%.1f MB/s", bytesPerSecond / (1024.0 * 1024))
+                : bytesPerSecond / 1024 + " KB/s";
+    }
+
+    /** A rough duration, for example 45 s, 12 min or 1 h 05 min. */
+    static String time(long seconds) {
+        if (seconds < 60) {
+            return seconds + " s";
+        }
+        long minutes = seconds / 60;
+        return minutes < 60
+                ? minutes + " min"
+                : String.format(Locale.ROOT, "%d h %02d min", minutes / 60, minutes % 60);
+    }
+
     /** Message to show for an error; some exceptions have none. */
     static String describe(Exception e) {
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();

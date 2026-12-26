@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import domain.InstalledGame;
 import javafx.fxml.FXML;
 import javafx.geometry.Rectangle2D;
@@ -38,9 +39,11 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Window;
 
+import ui.manager.AudioManager;
 import ui.manager.PreferencesManager;
 import ui.utils.Animations;
 import ui.utils.Icons;
+import ui.utils.Sound;
 import ui.utils.UiThread;
 import ui.utils.AppInfo;
 import ui.utils.WindowFrame;
@@ -86,6 +89,7 @@ public class LibraryUI {
     @FXML private Label detailFolder;
     @FXML private Label status;
     @FXML private Label percent;
+    @FXML private Label torrent;
     @FXML private ProgressBar progress;
 
     // the fonts must be loaded before the style sheet asks for them by name
@@ -125,6 +129,8 @@ public class LibraryUI {
         uninstallItem.setGraphic(Icons.of(Icons.TRASH));
         emptyInstallButton.setGraphic(Icons.of(Icons.INSTALL));
         emptyDownloadButton.setGraphic(Icons.of(Icons.DOWNLOAD));
+        translate();
+        I18n.onChange(this::refresh);
         // the empty screen offers the same actions as the header
         addTile.setOnAction(e -> installButton.fire());
         emptyInstallButton.setOnAction(e -> installButton.fire());
@@ -142,6 +148,7 @@ public class LibraryUI {
                 before.setSelected(true); // clicking the selected game again keeps it
                 return;
             }
+            AudioManager.play(Sound.SELECT);
             updateSelection();
         });
         // the backdrop fills the screen whatever the window size, cut at the edges
@@ -165,6 +172,22 @@ public class LibraryUI {
             }
         });
         refresh();
+    }
+
+    // the texts of the screen that do not depend on the games
+    private void translate() {
+        search.promptTextProperty().bind(I18n.bind("library.search"));
+        createButton.textProperty().bind(I18n.bind("library.create"));
+        downloadButton.textProperty().bind(I18n.bind("library.download"));
+        installButton.textProperty().bind(I18n.bind("library.install"));
+        playButton.textProperty().bind(I18n.bind("library.play"));
+        manageButton.textProperty().bind(I18n.bind("library.manage"));
+        editItem.textProperty().bind(I18n.bind("library.edit"));
+        uninstallItem.textProperty().bind(I18n.bind("library.uninstall"));
+        emptyInstallButton.textProperty().bind(I18n.bind("library.install"));
+        emptyDownloadButton.textProperty().bind(I18n.bind("library.download"));
+        menuButton.accessibleTextProperty().bind(I18n.bind("menu"));
+        addTile.accessibleTextProperty().bind(I18n.bind("library.install"));
     }
 
     public void onInstall(Runnable action) {
@@ -300,6 +323,7 @@ public class LibraryUI {
             progress.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
             progress.setVisible(true);
             Utils.setVisibleManaged(percent, false);
+            Utils.setVisibleManaged(torrent, false);
             showTaskBar(true);
             updateSelection();
         });
@@ -311,6 +335,14 @@ public class LibraryUI {
             Animations.moveTo(progress, percent / 100.0);
             this.percent.setText(percent + " %");
             Utils.setVisibleManaged(this.percent, true);
+        });
+    }
+
+    /** Peers, speed and time left of the download in progress. */
+    public void showTorrent(String text) {
+        UiThread.run(() -> {
+            torrent.setText(text);
+            Utils.setVisibleManaged(torrent, true);
         });
     }
 
@@ -332,6 +364,7 @@ public class LibraryUI {
             Animations.fadeIn(status, 0);
             progress.setVisible(false);
             Utils.setVisibleManaged(percent, false);
+            Utils.setVisibleManaged(torrent, false);
             showTaskBar(!message.isBlank());
             updateSelection();
             finished.accept(message);
@@ -339,13 +372,19 @@ public class LibraryUI {
     }
 
     public void showError(String message) {
-        UiThread.run(() -> alert(Alert.AlertType.ERROR, message).showAndWait());
+        UiThread.run(() -> {
+            AudioManager.play(Sound.ERROR);
+            alert(Alert.AlertType.ERROR, message).showAndWait();
+        });
     }
 
     /** Yes or no question. A background thread waits here for the answer. */
     public boolean confirm(String question) {
-        return UiThread.ask(() -> alert(Alert.AlertType.CONFIRMATION, question)
-                .showAndWait().filter(ButtonType.OK::equals).isPresent());
+        return UiThread.ask(() -> {
+            AudioManager.play(Sound.WARNING);
+            return alert(Alert.AlertType.CONFIRMATION, question)
+                    .showAndWait().filter(ButtonType.OK::equals).isPresent();
+        });
     }
 
     /**
@@ -358,6 +397,7 @@ public class LibraryUI {
             ButtonType refuse = new ButtonType(no, ButtonBar.ButtonData.CANCEL_CLOSE);
             Alert alert = alert(Alert.AlertType.CONFIRMATION, question);
             alert.getButtonTypes().setAll(accept, refuse);
+            AudioManager.play(Sound.INFO);
             ((Button) alert.getDialogPane().lookupButton(accept)).setDefaultButton(false);
             ((Button) alert.getDialogPane().lookupButton(refuse)).setDefaultButton(true);
             return alert.showAndWait().filter(accept::equals).isPresent();
@@ -367,6 +407,7 @@ public class LibraryUI {
     private Alert alert(Alert.AlertType type, String message) {
         attention.run();
         Alert alert = new Alert(type, message);
+        FormDialog.translateButtons(alert.getDialogPane());
         alert.initOwner(window());
         WindowFrame.decorate(alert, AppInfo.NAME);
         PreferencesManager.applyTheme(alert.getDialogPane().getStylesheets());
@@ -404,8 +445,8 @@ public class LibraryUI {
         rebuilding = false;
 
         emptyMessage.setText(games.isEmpty()
-                ? "No games yet. Add your first one."
-                : "No game matches your search.");
+                ? I18n.t("library.empty")
+                : I18n.t("library.noMatch"));
         emptyState.setVisible(keep == null);
         Utils.setVisibleManaged(addTile, games.isEmpty());
         Utils.setVisibleManaged(emptyActions, games.isEmpty());
@@ -433,12 +474,12 @@ public class LibraryUI {
 
     // Right click on a game: the same options as its Manage button
     private ContextMenu contextMenu(ToggleButton card) {
-        MenuItem edit = new MenuItem("Edit", Icons.of(Icons.EDIT));
+        MenuItem edit = new MenuItem(I18n.t("library.edit"), Icons.of(Icons.EDIT));
         edit.setOnAction(e -> {
             card.setSelected(true);
             editItem.fire();
         });
-        MenuItem uninstall = new MenuItem("Uninstall", Icons.of(Icons.TRASH));
+        MenuItem uninstall = new MenuItem(I18n.t("library.uninstall"), Icons.of(Icons.TRASH));
         uninstall.setOnAction(e -> {
             card.setSelected(true);
             uninstallItem.fire();
@@ -569,7 +610,7 @@ public class LibraryUI {
         detailName.setText(game.name());
         detailFolder.setText(game.version() == null
                 ? game.folder().toString()
-                : "Version " + game.version() + "  \u00b7  " + game.folder());
+                : I18n.t("library.version", game.version()) + "  \u00b7  " + game.folder());
         if (!game.name().equals(showcased)) {
             showcased = game.name();
             Animations.reveal(details);

@@ -1,5 +1,6 @@
 package ui;
 
+import ui.utils.I18n;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.stage.Window;
@@ -18,16 +19,16 @@ public final class InstallDialog {
 
     /** Empty if the user cancels. */
     public static Optional<Request> show(Window owner) {
-        FormDialog form = new FormDialog(owner, "Install pack");
-        TextField pack = form.addFile("Pack file");
-        CheckBox skip = new CheckBox("Skip the integrity check (a changed game would not be detected)");
+        FormDialog form = new FormDialog(owner, I18n.t("library.install"));
+        TextField pack = form.addFile(I18n.t("form.packFile"));
+        CheckBox skip = new CheckBox(I18n.t("form.skipCheck"));
         form.addFullRow(skip);
 
         while (form.confirm()) {
             if (!pack.getText().isBlank()) {
                 return Optional.of(new Request(Path.of(pack.getText().trim()), skip.isSelected()));
             }
-            form.warn("Choose a pack file.");
+            form.warn(I18n.t("form.needPack"));
         }
         return Optional.empty();
     }

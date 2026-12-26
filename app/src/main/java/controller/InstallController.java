@@ -1,5 +1,6 @@
 package controller;
 
+import ui.utils.I18n;
 import domain.InstalledGame;
 import domain.Pack;
 import domain.Settings;
@@ -44,14 +45,14 @@ public class InstallController {
 
     private void install() {
         InstallDialog.show(view.window()).ifPresent(request -> {
-            view.showBusy("Opening " + request.packFile().getFileName() + "...");
+            view.showBusy(I18n.t("install.opening", request.packFile().getFileName()));
             Tasks.inBackground("install", () -> installPack(request.packFile(), request.skipHash()));
         });
     }
 
     private void download() {
         DownloadDialog.show(view.window()).ifPresent(source -> {
-            view.showBusy("Downloading...");
+            view.showBusy(I18n.t("download.busy"));
             Tasks.inBackground("download", () -> downloadAndInstall(source));
         });
     }
@@ -61,22 +62,52 @@ public class InstallController {
         try {
             Path folder = settingsStore.load().downloadsDir();
             TorrentPackDownloader downloader = new TorrentPackDownloader();
-            // the total is only known once the download starts
-            DownloadProgress progress = (done, total) ->
-                    view.showProgress(total > 0 ? (int) (done * 100 / total) : 0);
+            DownloadProgress progress = progressOfDownload();
             try (Pack pack = source.startsWith("magnet:")
                     ? downloader.download(source, folder, progress)
                     : downloader.download(new File(source), folder, progress)) {
                 packFile = pack.file();
             }
         } catch (IOException | RuntimeException e) {
-            fail("Download failed", e);
+            fail(I18n.t("download.failed"), e);
             return;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;
         }
         installPack(packFile, false);
+    }
+
+    // Percentage, and a small line about the torrent; called several times a second
+    private DownloadProgress progressOfDownload() {
+        return new DownloadProgress() {
+            private long done;
+            private long total;
+
+            // the total is only known once the download starts
+            @Override
+            public void update(long nowDone, long nowTotal) {
+                done = nowDone;
+                total = nowTotal;
+                view.showProgress(total > 0 ? (int) (done * 100 / total) : 0);
+            }
+
+            @Override
+            public void network(int peers, long bytesPerSecond) {
+                if (peers == 0 && total == 0) {
+                    view.showTorrent(I18n.t("torrent.searching"));
+                    return;
+                }
+                String text = I18n.t("torrent.peers", peers) + "  \u00b7  " + Tasks.speed(bytesPerSecond);
+                if (total > 0) {
+                    text += "  \u00b7  " + I18n.t("torrent.of", Tasks.size(done), Tasks.size(total));
+                    if (bytesPerSecond > 0) {
+                        text += "  \u00b7  " + I18n.t("torrent.left", Tasks.time((total - done) / bytesPerSecond));
+                    }
+                }
+                view.showTorrent(text);
+            }
+        };
     }
 
     // Runs on a background thread
@@ -90,23 +121,21 @@ public class InstallController {
                 size = pack.contentSize();
             }
 
-            view.showBusy("Installing " + name + "...");
+            view.showBusy(I18n.t("install.busy", name));
             InstalledGame game = installService.install(packFile, settings.gameDir(name), skipHash,
-                    key -> view.confirm(name + " was signed with a key you have not accepted before:\n\n"
-                            + TrustedKeys.fingerprint(key)
-                            + "\n\nInstall only if you trust whoever gave you this pack. Trust this key?"),
+                    key -> view.confirm(I18n.t("install.newKey", name, TrustedKeys.fingerprint(key))),
                     Tasks.percentOf(size, percent -> {
                         view.showProgress(percent);
                         if (percent == 100) {
                             // unpacking has no measure of its own
-                            view.showBusy("Unpacking " + name + "...");
+                            view.showBusy(I18n.t("install.unpacking", name));
                         }
                     }));
-            view.showReady(game.name() + " was installed.");
+            view.showReady(I18n.t("install.done", game.name()));
             library.showLibrary();
             offerToDelete(packFile, game.name());
         } catch (IOException | RuntimeException e) {
-            fail("Install failed", e);
+            fail(I18n.t("install.failed"), e);
         }
     }
 
@@ -117,14 +146,13 @@ public class InstallController {
         }
         try {
             long size = Files.size(packFile);
-            if (view.confirm(name + " is installed. Delete the pack to free " + Tasks.size(size) + "?\n\n"
-                    + packFile.toAbsolutePath() + "\n\nThe file is deleted for good, not sent to the Recycle Bin.",
-                    "Delete pack", "Keep")) {
+            if (view.confirm(I18n.t("delete.question", name, Tasks.size(size), packFile.toAbsolutePath()),
+                    I18n.t("delete.yes"), I18n.t("delete.no"))) {
                 Files.delete(packFile);
-                view.showNotice("Pack deleted, " + Tasks.size(size) + " freed.");
+                view.showNotice(I18n.t("delete.done", Tasks.size(size)));
             }
         } catch (IOException e) {
-            view.showError("Could not delete the pack: " + Tasks.describe(e));
+            view.showError(I18n.t("delete.failed", Tasks.describe(e)));
         }
     }
 
